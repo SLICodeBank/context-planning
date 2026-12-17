@@ -1,7 +1,7 @@
 ---
 phase: "{{PHASE_NUM}}"
-name: {{PHASE_NAME}}
-milestone: {{MILESTONE_NAME}}
+name: {{PHASE_NAME_YAML}}
+milestone: {{MILESTONE_NAME_YAML}}
 status: in-progress
 created: {{DATE}}
 # base-commit stamped by `cp scaffold-phase` when git is available

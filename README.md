@@ -405,7 +405,7 @@ update them. Git-friendly. No lock files. No database.
 | `cp status`                      | Active milestone, current phase, next plan, recent activity. JSON via `--json`.       |
 | `cp statusline`                  | One-line prompt-friendly string (PS1 / Starship / tmux).                              |
 | `cp state regen`                 | Re-derive `STATE.md` from `ROADMAP.md` + phase tree (run after pulling colleagues' commits). |
-| `cp tick <plan-id>`              | Mark a plan done in ROADMAP + PLAN.md. Idempotent.                                    |
+| `cp tick <plan-id>`              | Mark a plan done in ROADMAP + PLAN.md. Requires a per-plan SUMMARY unless `--force` is passed. |
 | `cp write-summary <plan-id>`     | Write `{NN-MM}-SUMMARY.md` with validated frontmatter (snake_case → kebab-case).      |
 | `cp scaffold-milestone <name>`   | Add milestone heading to ROADMAP.                                                     |
 | `cp scaffold-phase N --name X`   | Add phase to ROADMAP + create `phases/{NN-slug}/PLAN.md`.                             |
@@ -577,8 +577,8 @@ cp scaffold-phase <N> --name <name> [--plans N] [--continue]
 cp scaffold-codebase
 cp complete-milestone [<name>] [--audit-warn]
 
-cp tick <plan-id> [--undo]
 cp write-summary <plan-id> --from <json> [--body <md>]
+cp tick <plan-id> [--undo] [--force]
 cp state regen
 
 cp audit [--strict] [--fix] [--max N]

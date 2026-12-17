@@ -12,6 +12,9 @@ const os = require('os');
 const path = require('path');
 const { execSync, spawnSync } = require('child_process');
 
+const fm = require('../lib/frontmatter');
+const lifecycle = require('../lib/lifecycle');
+
 const cpBin = path.resolve(__dirname, '..', 'bin', 'cp.js');
 
 let passed = 0, failed = 0;
@@ -243,6 +246,56 @@ section('cp write-summary --no-file-check emits deprecation warning to stderr (B
   }));
   const r = runCp(['write-summary', '01-01', '--from', fromPath, '--no-auto-key-files', '--no-file-check'], dir);
   ok('stderr contains "deprecated"', /deprecated/.test(r.stderr), `stderr=${r.stderr}`);
+}
+
+section('cp write-summary key-files in a nested project');
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cp-ws-cli-nested-'));
+  try {
+    const root = path.join(dir, 'planning', 'a1');
+    const planning = path.join(root, '.planning');
+    fs.mkdirSync(planning, { recursive: true });
+    fs.writeFileSync(path.join(planning, 'ROADMAP.md'), '# demo\n\n## Phases\n\n### 🚧 v0.1 Hi (In Progress)\n');
+    execSync('git init -q -b main', { cwd: dir });
+    execSync('git config user.email t@l', { cwd: dir });
+    execSync('git config user.name t', { cwd: dir });
+    execSync('git add -A && git commit -q -m base', { cwd: dir });
+    const phase = lifecycle.scaffoldPhase(root, '1', { name: 'Greet', plans: 3 });
+    fs.mkdirSync(path.join(dir, 'src'));
+    fs.writeFileSync(path.join(dir, 'src', 'app.js'), 'x\n');
+    execSync('git add -A && git commit -q -m work', { cwd: dir });
+
+    const fromPath = path.join(root, 'from.json');
+    const summaryData = { subsystem: 'greet', 'key-decisions': ['x'] };
+    fs.writeFileSync(fromPath, JSON.stringify({
+      ...summaryData, 'key-files': { modified: ['src/app.js'] },
+    }));
+    const explicit = runCp(['write-summary', '01-01', '--from', fromPath, '--no-auto-key-files'], root);
+    ok('accepts explicit repo-root-relative key-files', explicit.status === 0, `stderr=${explicit.stderr}`);
+
+    execSync('git config --local diff.relative true', { cwd: dir });
+    fs.writeFileSync(fromPath, JSON.stringify(summaryData));
+    const auto = runCp(['write-summary', '01-02', '--from', fromPath], root);
+    ok('writes a summary with auto-filled key-files even with diff.relative=true', auto.status === 0, `stderr=${auto.stderr}`);
+    if (auto.status === 0) {
+      const { frontmatter } = fm.parse(fs.readFileSync(path.join(phase.phaseDir, '01-02-SUMMARY.md'), 'utf8'));
+      const { created, modified } = frontmatter['key-files'];
+      ok('auto-fill adds src/app.js', created.includes('src/app.js'), `created=${JSON.stringify(created)}`);
+      ok('auto-fill excludes the nested planning directory',
+        created.length + modified.length === 1, `key-files=${JSON.stringify({ created, modified })}`);
+    }
+
+    fs.writeFileSync(fromPath, JSON.stringify({
+      ...summaryData, 'key-files': { modified: ['src/does-not-exist.js'] },
+    }));
+    const missing = runCp(['write-summary', '01-03', '--from', fromPath, '--no-auto-key-files'], root);
+    ok('blocks a key-file missing from both roots',
+      missing.status === 2 && /key-files paths missing on disk/.test(missing.stderr)
+        && missing.stderr.includes('src/does-not-exist.js'),
+      `status=${missing.status}, stderr=${missing.stderr}`);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 console.log(`\nPassed: ${passed}   Failed: ${failed}`);

@@ -75,7 +75,7 @@ section('checkTickedWithoutSummary: clean = no findings');
 section('checkTickedWithoutSummary: tick without SUMMARY -> HIGH');
 {
   const root = freshProject('twos');
-  lifecycle.tickPlan(root, '01-01', { noCommit: true });
+  lifecycle.tickPlan(root, '01-01', { force: true });
   const f = audit.checkTickedWithoutSummary(root, { phases: audit._listPhaseDirs(root) });
   ok('one finding', f.length === 1, `got ${f.length}`);
   ok('id correct', f[0].id === 'ticked-without-summary');
@@ -181,7 +181,7 @@ section('runAudit: planted drift -> mixed findings, sorted HIGH first');
   const root = freshProject('runaudit-drift');
   // Plant: tick 01-01 without summary (HIGH); leave base-commit invalid (HIGH);
   // create SUMMARY for 01-02 without tick (MEDIUM)
-  lifecycle.tickPlan(root, '01-01', { noCommit: true });
+  lifecycle.tickPlan(root, '01-01', { force: true });
   fs.writeFileSync(
     path.join(root, '.planning', 'phases', '01-greet', '01-02-SUMMARY.md'),
     `---\nplan: 01-02\nsubsystem: g\n---\n# s\n`);
@@ -200,7 +200,7 @@ section('runAudit: planted drift -> mixed findings, sorted HIGH first');
 section('runAudit: --phase filter scopes the sweep');
 {
   const root = freshProject('runaudit-phase');
-  lifecycle.tickPlan(root, '01-01', { noCommit: true });
+  lifecycle.tickPlan(root, '01-01', { force: true });
   const r1 = audit.runAudit(root, { phase: '1' });
   ok('phase 1 finds ticked-without-summary',
     r1.findings.some((f) => f.id === 'ticked-without-summary' && f.phaseNum === '1'));

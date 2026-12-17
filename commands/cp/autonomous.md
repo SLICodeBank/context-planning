@@ -124,8 +124,8 @@ workflow template names (e.g. `writing-plans`,
 If you have **no** slug (legacy pass-through), just execute the phase
 the same way you would have under the old `cp-plan-phase` +
 `cp-execute-phase` flow: read PLAN.md, work through each pending plan
-in order, commit per task, run `cp tick <phase-plan>` per plan, and
-write a SUMMARY at the end.
+in order and commit per task. For each plan, run
+`cp write-summary <phase-plan> --from <json>` before `cp tick <phase-plan>`.
 
 ### 4b. Hand off the phase
 
@@ -140,8 +140,8 @@ Where `<phase-id>` is the workflow phase id (e.g. `plan`,
 what you did. Then re-run `cp run status --json <slug>` to confirm
 the run advanced.
 
-If you have no slug, the legacy pass-through has already ticked the
-last plan and written SUMMARY — nothing extra to do here.
+If you have no slug, the legacy pass-through has already written the last
+plan's SUMMARY and ticked it — nothing extra to do here.
 
 ### 4c. Runner-error handling
 

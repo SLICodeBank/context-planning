@@ -25,7 +25,9 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const lifecycle = require('../lib/lifecycle');
+const audit = require('../lib/audit');
 const fm = require('../lib/frontmatter');
+const paths = require('../lib/paths');
 const roadmap = require('../lib/roadmap');
 const milestone = require('../lib/milestone');
 
@@ -110,29 +112,47 @@ ok('throws on garbage', threw);
 section('tickPlan');
 {
   const root = freshProject('tick');
-  const r1 = lifecycle.tickPlan(root, '01-01');
+  const roadmapPath = path.join(root, '.planning', 'ROADMAP.md');
+  const phaseDir = path.join(root, '.planning', 'phases', '01-greet');
+  const planPath = path.join(phaseDir, 'PLAN.md');
+  const roadmapBefore = fs.readFileSync(roadmapPath, 'utf8');
+  const planBefore = fs.readFileSync(planPath, 'utf8');
+  for (const dryRun of [false, true]) {
+    let err = null;
+    try { lifecycle.tickPlan(root, '01-01', { dryRun }); } catch (e) { err = e; }
+    ok(`missing SUMMARY throws with recovery instructions (dryRun=${dryRun})`,
+      err && err.message === 'Plan 01-01 has no 01-01-SUMMARY.md. Run `cp write-summary 01-01 --from <json>` first, or pass --force to tick anyway.',
+      err?.message || 'no error thrown');
+  }
+  ok('missing SUMMARY leaves ROADMAP unchanged', fs.readFileSync(roadmapPath, 'utf8') === roadmapBefore);
+  ok('missing SUMMARY leaves PLAN.md unchanged', fs.readFileSync(planPath, 'utf8') === planBefore);
+
+  const r1 = lifecycle.tickPlan(root, '01-01', { force: true });
   ok('returns 2 actions (ROADMAP + phase PLAN)', r1.actions.length === 2);
   ok('ROADMAP changed', r1.roadmapChanged);
   ok('phase PLAN changed', r1.planChanged);
-  const roadmapContent = fs.readFileSync(path.join(root, '.planning', 'ROADMAP.md'), 'utf8');
-  ok('ROADMAP has [x] for 01-01', /-\s+\[x\]\s+01-01:/.test(roadmapContent));
+  const roadmapContent = fs.readFileSync(roadmapPath, 'utf8');
+  ok('force ticks 01-01 without a SUMMARY', /-\s+\[x\]\s+01-01:/.test(roadmapContent));
 
-  const r2 = lifecycle.tickPlan(root, '01-01');
+  const r2 = lifecycle.tickPlan(root, '01-01', { force: true });
   ok('idempotent (no actions on repeat)', r2.actions.length === 0);
 
-  const r3 = lifecycle.tickPlan(root, '01-01', { undo: false, done: false });
-  ok('--undo (done:false) reverts', r3.actions.length === 2);
-  const after = fs.readFileSync(path.join(root, '.planning', 'ROADMAP.md'), 'utf8');
+  const r3 = lifecycle.tickPlan(root, '01-01', { done: false });
+  ok('done:false reverts without a SUMMARY', r3.actions.length === 2);
+  const after = fs.readFileSync(roadmapPath, 'utf8');
   ok('ROADMAP has [ ] after un-tick', /-\s+\[ \]\s+01-01:/.test(after));
 
   let err = null;
   try { lifecycle.tickPlan(root, '99-99'); } catch (e) { err = e; }
   ok('errors on unknown phase', err && /not found/i.test(err.message));
 
+  fs.writeFileSync(path.join(phaseDir, '01-02-SUMMARY.md'), '# Summary 01-02\n');
   const dry = lifecycle.tickPlan(root, '01-02', { dryRun: true });
   ok('dry-run returns actions without writing', dry.actions.length === 2);
-  const stillClean = fs.readFileSync(path.join(root, '.planning', 'ROADMAP.md'), 'utf8');
+  const stillClean = fs.readFileSync(roadmapPath, 'utf8');
   ok('dry-run did not write ROADMAP', !/-\s+\[x\]\s+01-02:/.test(stillClean));
+  const ticked = lifecycle.tickPlan(root, '01-02');
+  ok('ticks with a SUMMARY and no force', ticked.roadmapChanged && ticked.planChanged);
 }
 
 // ---------- writeSummary ----------
@@ -711,12 +731,12 @@ section('statusReport');
   ok('phase 1 has 0/2 plans done initially', s.phases[0].done === 0 && s.phases[0].total === 2);
   ok('nextPlan = 01-01', s.nextPlan && s.nextPlan.planId === '01-01');
 
-  lifecycle.tickPlan(root, '01-01', { dryRun: false });
+  lifecycle.tickPlan(root, '01-01', { dryRun: false, force: true });
   const s2 = lifecycle.statusReport(root);
   ok('after tick 01-01: nextPlan = 01-02', s2.nextPlan.planId === '01-02');
   ok('after tick 01-01: 1/2 done', s2.phases[0].done === 1);
 
-  lifecycle.tickPlan(root, '01-02');
+  lifecycle.tickPlan(root, '01-02', { force: true });
   const s3 = lifecycle.statusReport(root);
   ok('after both ticked: nextPlan=null', s3.nextPlan === null);
 }
@@ -748,8 +768,8 @@ section('completeMilestone');
   fs.mkdirSync(path.join(root, 'src'), { recursive: true });
   fs.writeFileSync(path.join(root, 'src', 'a.js'), '// stub\n');
   fs.writeFileSync(path.join(root, 'src', 'b.js'), '// stub\n');
-  lifecycle.tickPlan(root, '01-01');
-  lifecycle.tickPlan(root, '01-02');
+  lifecycle.tickPlan(root, '01-01', { force: true });
+  lifecycle.tickPlan(root, '01-02', { force: true });
   lifecycle.writeSummary(root, '01-01', { subsystem: 'g', tags: ['cli'], requires: [], provides: ['hello'], 'key-files': { created: ['src/a.js'], modified: [] }, 'requirements-completed': ['hello'], 'key-decisions': ['x'], 'patterns-established': [], duration: '2min' });
   lifecycle.writeSummary(root, '01-02', { subsystem: 'g', tags: ['cli'], requires: ['hello'], provides: ['bye'], 'key-files': { created: ['src/b.js'], modified: [] }, 'requirements-completed': ['bye'], 'key-decisions': [], 'patterns-established': ['p1'], duration: '1min' });
 
@@ -811,8 +831,8 @@ section('completeMilestone');
 section('completeMilestone w/ git commit');
 {
   const root = freshProject('commit');
-  lifecycle.tickPlan(root, '01-01');
-  lifecycle.tickPlan(root, '01-02');
+  lifecycle.tickPlan(root, '01-01', { force: true });
+  lifecycle.tickPlan(root, '01-02', { force: true });
   lifecycle.writeSummary(root, '01-01', { subsystem: 'g' });
   lifecycle.writeSummary(root, '01-02', { subsystem: 'g' });
   const r = lifecycle.completeMilestone(root, { noAudit: true });
@@ -924,8 +944,9 @@ section('scaffoldPhase happy path');
   ok('phase dir created', fs.existsSync(r.phaseDir) && r.phaseDir.endsWith('02-ship-it'));
   ok('PLAN.md created', fs.existsSync(path.join(r.phaseDir, 'PLAN.md')));
   const planContent = fs.readFileSync(path.join(r.phaseDir, 'PLAN.md'), 'utf8');
+  const planFm = fm.parse(planContent).frontmatter;
   ok('PLAN.md frontmatter has phase + milestone',
-    planContent.includes('phase: "2"') && planContent.includes('milestone: v0.1 Hi'));
+    planFm.phase === '2' && planFm.milestone === 'v0.1 Hi');
   ok('PLAN.md lists generated plans',
     planContent.includes('- [ ] 02-01:') && planContent.includes('- [ ] 02-03:'));
   // ROADMAP got the phase heading + checkboxes.
@@ -935,23 +956,37 @@ section('scaffoldPhase happy path');
     rmap.includes('- [ ] 02-01: TBD') && rmap.includes('- [ ] 02-03: TBD'));
 }
 
-section('scaffoldPhase stamps base-commit on PLAN.md (v0.8 P1)');
+section('scaffoldPhase preserves colon-bearing names and the base-commit');
 {
   const root = freshProject('sp-base-commit');
-  const r = lifecycle.scaffoldPhase(root, '3', { name: 'Pinned', plans: 1 });
+  const milestoneName = 'v1: containerd';
+  const phaseName = 'Phase 1: containerd mode';
+  ok('milestone scaffold succeeds', lifecycle.scaffoldMilestone(root, milestoneName).ok);
+  const r = lifecycle.scaffoldPhase(root, '3', { name: phaseName, milestone: milestoneName, plans: 1 });
   ok('scaffold ok', r.ok);
-  const planContent = fs.readFileSync(path.join(r.phaseDir, 'PLAN.md'), 'utf8');
-  const m = planContent.match(/^base-commit:\s*([0-9a-f]{40})\s*$/m);
-  ok('PLAN.md frontmatter has base-commit field', m !== null,
-    `frontmatter:\n${planContent.split('---')[1] || planContent.slice(0, 200)}`);
-  if (m) {
-    const head = execSync('git rev-parse HEAD', { cwd: root, encoding: 'utf8' }).trim();
-    ok('base-commit matches `git rev-parse HEAD` of repo', m[1] === head);
+  for (const [label, file] of [
+    ['phase PLAN', path.join(r.phaseDir, 'PLAN.md')],
+    ['phase DESIGN', path.join(r.phaseDir, 'DESIGN.md')],
+    ['phase REVIEW-LOG', path.join(r.phaseDir, 'REVIEW-LOG.md')],
+    ['milestone DESIGN', paths.milestoneDesignFile(milestoneName, root)],
+  ]) {
+    const parsed = fm.parse(fs.readFileSync(file, 'utf8'));
+    ok(`${label} parses without repair`, parsed.parseError === null && parsed.repaired === undefined);
+    ok(`${label} preserves the milestone name`, parsed.frontmatter.milestone === milestoneName);
   }
+
+  const planContent = fs.readFileSync(path.join(r.phaseDir, 'PLAN.md'), 'utf8');
+  const planFm = fm.parse(planContent).frontmatter;
+  ok('PLAN frontmatter preserves the phase name', planFm.name === phaseName);
+  const head = execSync('git rev-parse HEAD', { cwd: root, encoding: 'utf8' }).trim();
+  ok('base-commit matches `git rev-parse HEAD` of repo', planFm['base-commit'] === head);
   ok('template comment line stripped after stamping',
     !planContent.includes('# base-commit stamped by'));
   ok('other frontmatter keys preserved',
-    planContent.includes('phase: "3"') && planContent.includes('milestone: v0.1 Hi') && planContent.includes('status: in-progress'));
+    planFm.phase === '3' && planFm.status === 'in-progress');
+  const auditResult = audit.runAudit(root, { phase: '3' });
+  ok('audit does not report missing-base-commit',
+    !auditResult.findings.some((f) => f.id === 'missing-base-commit'));
 }
 
 section('scaffoldPhase omits base-commit cleanly when git unavailable');
@@ -1031,7 +1066,7 @@ section('scaffold + tick + complete round-trip');
   r = lifecycle.scaffoldPhase(root, '1', { name: 'Only', plans: 1 });
   ok('scaffold phase ok', r.ok);
   // Tick the only plan
-  lifecycle.tickPlan(root, '01-01', { noCommit: true });
+  lifecycle.tickPlan(root, '01-01', { force: true });
   // Write a SUMMARY so complete-milestone passes verification
   lifecycle.writeSummary(root, '01-01', { subsystem: 'only' });
   // Complete
@@ -1077,8 +1112,8 @@ section('_priorPhaseAudit: detects ticked-without-summary plans');
 {
   const root = freshProject('p6-drift');
   // Tick both seeded plans without writing SUMMARY.
-  lifecycle.tickPlan(root, '01-01', { noCommit: true });
-  lifecycle.tickPlan(root, '01-02', { noCommit: true });
+  lifecycle.tickPlan(root, '01-01', { force: true });
+  lifecycle.tickPlan(root, '01-02', { force: true });
   // Add phase 2 so the audit for phase 3 sees phase 2... but wait, we want
   // the audit for phase 2 to see phase 1. Use phase '2'.
   const audit = lifecycle._priorPhaseAudit(root, '2');
@@ -1092,8 +1127,8 @@ section('_priorPhaseAudit: detects ticked-without-summary plans');
 section('_priorPhaseAudit: clear after SUMMARYs written');
 {
   const root = freshProject('p6-clean');
-  lifecycle.tickPlan(root, '01-01', { noCommit: true });
-  lifecycle.tickPlan(root, '01-02', { noCommit: true });
+  lifecycle.tickPlan(root, '01-01', { force: true });
+  lifecycle.tickPlan(root, '01-02', { force: true });
   lifecycle.writeSummary(root, '01-01', { subsystem: 'g', 'key-decisions': ['d'] });
   lifecycle.writeSummary(root, '01-02', { subsystem: 'g', 'key-decisions': ['d'] });
   const audit = lifecycle._priorPhaseAudit(root, '2');
@@ -1104,7 +1139,7 @@ section('_priorPhaseAudit: clear after SUMMARYs written');
 section('scaffoldPhase refuses when prior phase has missing SUMMARYs');
 {
   const root = freshProject('p6-refuse');
-  lifecycle.tickPlan(root, '01-01', { noCommit: true });
+  lifecycle.tickPlan(root, '01-01', { force: true });
   // No SUMMARY written. Try to scaffold phase 2.
   const r = lifecycle.scaffoldPhase(root, '2', { name: 'Two', plans: 1 });
   ok('not ok', !r.ok);
@@ -1124,8 +1159,8 @@ section('scaffoldPhase refuses when prior phase has missing SUMMARYs');
 section('scaffoldPhase succeeds when prior phase fully summarised');
 {
   const root = freshProject('p6-allow');
-  lifecycle.tickPlan(root, '01-01', { noCommit: true });
-  lifecycle.tickPlan(root, '01-02', { noCommit: true });
+  lifecycle.tickPlan(root, '01-01', { force: true });
+  lifecycle.tickPlan(root, '01-02', { force: true });
   lifecycle.writeSummary(root, '01-01', { subsystem: 'g', 'key-decisions': ['d'] });
   lifecycle.writeSummary(root, '01-02', { subsystem: 'g', 'key-decisions': ['d'] });
   const r = lifecycle.scaffoldPhase(root, '2', { name: 'Two', plans: 1 });
@@ -1136,7 +1171,7 @@ section('scaffoldPhase succeeds when prior phase fully summarised');
 section('scaffoldPhase --force bypasses the audit');
 {
   const root = freshProject('p6-force');
-  lifecycle.tickPlan(root, '01-01', { noCommit: true });
+  lifecycle.tickPlan(root, '01-01', { force: true });
   // Don't write SUMMARY. Force should still let it through.
   const r = lifecycle.scaffoldPhase(root, '2', { name: 'Two', plans: 1, force: true });
   ok('ok with --force', r.ok, `${JSON.stringify(r)}`);
@@ -1163,8 +1198,8 @@ function setupCompletableProject(suffix) {
   fs.mkdirSync(path.join(root, 'src'), { recursive: true });
   fs.writeFileSync(path.join(root, 'src', 'a.js'), '// a\n');
   fs.writeFileSync(path.join(root, 'src', 'b.js'), '// b\n');
-  lifecycle.tickPlan(root, '01-01');
-  lifecycle.tickPlan(root, '01-02');
+  lifecycle.tickPlan(root, '01-01', { force: true });
+  lifecycle.tickPlan(root, '01-02', { force: true });
   lifecycle.writeSummary(root, '01-01', { subsystem: 'g', tags: [], requires: [], provides: ['hi'], 'key-files': { created: ['src/a.js'], modified: [] }, 'requirements-completed': ['hi'], 'key-decisions': ['x'], 'patterns-established': [], duration: '1m' });
   lifecycle.writeSummary(root, '01-02', { subsystem: 'g', tags: [], requires: [], provides: ['bye'], 'key-files': { created: ['src/b.js'], modified: [] }, 'requirements-completed': ['bye'], 'key-decisions': ['y'], 'patterns-established': [], duration: '1m' });
   return root;

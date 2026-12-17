@@ -6,7 +6,7 @@ const lifecycle = require('../../lib/lifecycle');
 
 function printUsage(stream) {
   stream.write(
-    'Usage: cp tick <plan-id> [--undo] [--no-commit] [--dry-run]\n' +
+    'Usage: cp tick <plan-id> [--undo] [--no-commit] [--dry-run] [--force]\n' +
     '\n' +
     '  Mark a plan checkbox in the active phase\'s PLAN.md as ticked\n' +
     '  ([x]) or unticked ([ ]) with --undo. Auto-commits unless\n' +
@@ -19,6 +19,7 @@ function printUsage(stream) {
     '  --undo        Untick the plan instead of ticking it.\n' +
     '  --no-commit   Write the file but skip the auto-commit.\n' +
     '  --dry-run     Print what would change without writing.\n' +
+    '  --force       Tick even if the plan has no SUMMARY.md (leaves an audit finding).\n' +
     '  -h, --help    Show this message and exit.\n' +
     '\n' +
     'Examples:\n' +
@@ -38,11 +39,13 @@ function run(args = []) {
   let undo = false;
   let noCommit = false;
   let dryRun = false;
+  let force = false;
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === '--undo') undo = true;
     else if (a === '--no-commit') noCommit = true;
     else if (a === '--dry-run') dryRun = true;
+    else if (a === '--force') force = true;
     else if (a.startsWith('-')) { console.error(`unknown option: ${a}`); process.exit(2); }
     else if (!planId) planId = a;
     else { console.error(`unexpected arg: ${a}`); process.exit(2); }
@@ -51,7 +54,7 @@ function run(args = []) {
 
   let result;
   try {
-    result = lifecycle.tickPlan(root, planId, { dryRun, done: !undo });
+    result = lifecycle.tickPlan(root, planId, { dryRun, done: !undo, force });
   } catch (e) {
     console.error(`tick: ${e.message}`);
     process.exit(1);

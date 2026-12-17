@@ -88,6 +88,21 @@ function readRoadmap(root) {
   return fs.readFileSync(path.join(root, '.planning', 'ROADMAP.md'), 'utf8');
 }
 
+section('cp tick without a SUMMARY requires --force');
+{
+  const root = setupProject('manual');
+  const before = readRoadmap(root);
+  const refused = spawnSync(NODE, [CP, 'tick', '28-01', '--no-commit'], { cwd: root, encoding: 'utf8' });
+  ok('missing SUMMARY is rejected with a --force hint',
+    refused.status === 1 && /--force/.test(refused.stderr),
+    `status=${refused.status} stderr=${refused.stderr}`);
+  ok('refusal leaves ROADMAP unchanged', readRoadmap(root) === before);
+
+  const forced = spawnSync(NODE, [CP, 'tick', '28-01', '--force', '--no-commit'], { cwd: root, encoding: 'utf8' });
+  ok('--force ticks without a SUMMARY', forced.status === 0 && /\[x\] 28-01/.test(readRoadmap(root)),
+    `status=${forced.status} stderr=${forced.stderr}`);
+}
+
 // ----------------------------------------------------------------------
 section('post-commit tick-auto — exact coverage triggers tick + commit');
 {

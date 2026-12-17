@@ -99,6 +99,30 @@ section('headSha never throws');
   ok('no exception across bad cwd / missing opts', !threw);
 }
 
+section('topLevel resolves the git root from a nested directory');
+{
+  const root = mkRepo('toplevel', false);
+  try {
+    const nested = path.join(root, 'planning', 'a1');
+    fs.mkdirSync(nested, { recursive: true });
+    const top = git.topLevel?.({ cwd: nested });
+    ok('returns the absolute git root', top === fs.realpathSync(root), `got: ${JSON.stringify(top)}`);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+section('topLevel returns null in a non-git directory');
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cp-git-toplevel-nongit-'));
+  try {
+    const top = git.topLevel?.({ cwd: dir });
+    ok('returns null outside git', top === null, `got: ${JSON.stringify(top)}`);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // ---------- diffNameOnly (v0.8 P2) ----------
 
 function mkRepoWithDiff(suffix) {
