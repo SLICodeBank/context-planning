@@ -6,6 +6,8 @@ this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-17 — Colon names, nested key-files, tick guard
+
 ### Fixed
 
 - Quote milestone and phase names in scaffolded YAML frontmatter. `cp audit`
