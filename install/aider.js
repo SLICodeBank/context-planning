@@ -69,8 +69,8 @@ function buildContextBriefing(commandFiles, pluginRoot) {
   lines.push('cp init                  # scaffold .planning/');
   lines.push('cp status                # "you are here"');
   lines.push('cp statusline            # one-liner for shell prompts');
-  lines.push('cp tick <plan-id>        # mark a plan done in ROADMAP + PLAN.md');
   lines.push('cp write-summary <id> --from <json>');
+  lines.push('cp tick <plan-id>        # mark a plan done in ROADMAP + PLAN.md after writing its SUMMARY');
   lines.push('cp scaffold-milestone <name>');
   lines.push('cp scaffold-phase <N> --name <name> [--plans <count>]');
   lines.push('cp capture "<text>"      # append to .planning/INBOX.md');
@@ -81,7 +81,7 @@ function buildContextBriefing(commandFiles, pluginRoot) {
   lines.push('## Rules');
   lines.push('');
   lines.push('- Only invoke cp when the user explicitly asks. Don\'t apply cp workflows unbidden.');
-  lines.push('- After completing a plan, ALWAYS run `cp tick <plan-id>` and `cp write-summary <plan-id>`.');
+  lines.push('- After completing a plan, run `cp write-summary <plan-id> --from <json>` before `cp tick <plan-id>`.');
   lines.push('- `cp` auto-commits its state edits scoped to `.planning/` only — won\'t sweep your dirty source files into a "cp:" commit.');
   lines.push('');
   if (pluginRoot) {

@@ -1,6 +1,6 @@
 ---
 phase: "{{PHASE_NUM}}"
-milestone: {{MILESTONE_NAME}}
+milestone: {{MILESTONE_NAME_YAML}}
 created: {{DATE}}
 schema_version: 1
 ---

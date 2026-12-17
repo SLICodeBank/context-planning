@@ -3,6 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const fm = require('../lib/frontmatter');
 const paths = require('../lib/paths');
 
 let passed = 0, failed = 0;
@@ -77,7 +78,7 @@ section('lib/lifecycle: scaffoldPhase emits DESIGN.md');
 
   const design = fs.readFileSync(designPath, 'utf8');
   ok('DESIGN.md has phase: "99" frontmatter', /^phase:\s*"99"\s*$/m.test(design));
-  ok('DESIGN.md has milestone: Test Milestone', /^milestone:\s*Test Milestone\s*$/m.test(design));
+  ok('DESIGN.md has milestone: Test Milestone', fm.parse(design).frontmatter.milestone === 'Test Milestone');
   ok('DESIGN.md title substituted', /^# Design: Phase 99: design test\s*$/m.test(design));
   ok('DESIGN.md has Status section', design.includes('## Status'));
   ok('DESIGN.md has Architecture section', design.includes('## Architecture'));
@@ -117,6 +118,41 @@ section('lib/lifecycle: scaffoldMilestone emits milestones/<slug>/DESIGN.md');
 
   const wrote = r.actions.find((a) => a.path === mdPath);
   ok('actions include milestone DESIGN.md write', !!wrote && wrote.kind === 'write');
+}
+
+section('scaffolded names preserve punctuation and literal template tokens');
+{
+  const lifecycle = require('../lib/lifecycle');
+  const milestoneScan = require('../lib/milestone-scan');
+  const root = mktmp('scaffold-literal-names');
+  fs.mkdirSync(path.join(root, '.planning'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.planning', 'ROADMAP.md'), '# Roadmap\n\n## Phases\n');
+  const milestoneName = 'Release "$&" \\ tools {{DATE}}';
+  const phaseName = 'Phase "$&" \\ tools {{MILESTONE_NAME_YAML}} {{DATE}}';
+  const today = '2026-12-17';
+  lifecycle.scaffoldMilestone(root, milestoneName, { today });
+  const phase = lifecycle.scaffoldPhase(root, '1', { name: phaseName, today });
+  const planContent = fs.readFileSync(path.join(phase.phaseDir, 'PLAN.md'), 'utf8');
+  const plan = fm.parse(planContent);
+  ok('PLAN preserves the literal phase and milestone names',
+    !plan.parseError && plan.frontmatter.name === phaseName && plan.frontmatter.milestone === milestoneName);
+  ok('PLAN resolves its own date and leaves the unknown plan-number token intact',
+    plan.frontmatter.created === today && planContent.includes('{{NN}}-01:'));
+  const planLines = plan.body.split(/\r?\n/);
+  ok('PLAN keeps unquoted names in its body',
+    planLines.includes(`# Phase 1: ${phaseName}`) && planLines.includes(`**Milestone**: ${milestoneName}`));
+  const design = fm.parse(fs.readFileSync(path.join(phase.phaseDir, 'DESIGN.md'), 'utf8'));
+  ok('phase DESIGN keeps the literal milestone and unquoted title',
+    design.frontmatter.milestone === milestoneName && design.body.split(/\r?\n/).includes(`# Design: Phase 1: ${phaseName}`));
+  const review = fm.parse(fs.readFileSync(path.join(phase.phaseDir, 'REVIEW-LOG.md'), 'utf8'));
+  ok('REVIEW-LOG keeps the literal milestone and unquoted title',
+    review.frontmatter.milestone === milestoneName && review.body.split(/\r?\n/).includes(`# Review Log: Phase 1 — ${phaseName}`));
+  const milestoneDesignPath = paths.milestoneDesignFile(milestoneName, root);
+  const milestoneDesign = fs.readFileSync(milestoneDesignPath, 'utf8');
+  ok('milestone DESIGN keeps an unquoted title',
+    fm.parse(milestoneDesign).body.split(/\r?\n/).includes(`# Design: ${milestoneName}`));
+  fs.writeFileSync(milestoneDesignPath, milestoneDesign.replace(/^# Design: .*$/m, '# Design: Custom title'));
+  ok('milestone discovery returns the unescaped name', milestoneScan.scan(root)[0]?.name === milestoneName);
 }
 
 // =============================================================
@@ -166,15 +202,19 @@ section('lib/milestone: promoteMilestoneContext');
 
   fs.writeFileSync(path.join(root, '.planning', 'MILESTONE-CONTEXT.md'),
     '# Brainstorm\n\nQ: what?\nA: this.\n');
-  const r1 = milestoneLib.promoteMilestoneContext(root, 'v0.7 Test');
+  const milestoneName = 'v1: containerd';
+  const r1 = milestoneLib.promoteMilestoneContext(root, milestoneName);
   ok('action = created', r1 && r1.action === 'created');
   ok('after has Brainstorm transcript heading', r1.after.includes('## Brainstorm transcript'));
   ok('after has Q&A body', r1.after.includes('Q: what?'));
-  ok('after has slug frontmatter', r1.after.includes('milestone_slug: "v0-7-test"'));
+  const promoted = fm.parse(r1.after);
+  ok('after has slug frontmatter', promoted.frontmatter.milestone_slug === 'v1-containerd');
+  ok('promoted milestone name parses without repair',
+    promoted.frontmatter.milestone === milestoneName && promoted.parseError === null);
 
   fs.mkdirSync(path.dirname(r1.path), { recursive: true });
-  fs.writeFileSync(r1.path, '---\nmilestone: v0.7 Test\n---\n\n# Design: v0.7 Test\n\n## Status\nAccepted\n');
-  const r2 = milestoneLib.promoteMilestoneContext(root, 'v0.7 Test');
+  fs.writeFileSync(r1.path, r1.after + '\n## Status\nAccepted\n');
+  const r2 = milestoneLib.promoteMilestoneContext(root, milestoneName);
   ok('action = appended', r2 && r2.action === 'appended');
   ok('appended preserves Status section', r2.after.includes('## Status') && r2.after.includes('Accepted'));
   ok('appended adds Brainstorm transcript', r2.after.includes('## Brainstorm transcript'));

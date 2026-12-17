@@ -368,10 +368,33 @@ section('lib/frontmatter: round-trip + edge cases');
   ok('body preserved through set', updated.endsWith('# body\n'));
 
   // parseError surfacing
-  const bad = `---\nfoo: "unterminated\n---\n\n# body\n`;
+  const bad = `---\nname: Phase 1: x\nfoo: "unterminated: y\n---\n\n# body\n`;
   const r3 = fm.parse(bad);
   ok('parseError populated for bad YAML', typeof r3.parseError === 'string' && r3.parseError.length > 5);
   ok('frontmatter falls back to {}',      JSON.stringify(r3.frontmatter) === '{}');
+  ok('unrecoverable YAML is not marked repaired', r3.repaired === undefined);
+
+  const legacy = '---\r\nname: Phase 1: x  \r\nbase-commit: abc\r\n---\r\n# body\r\n';
+  const repaired = fm.parse(legacy);
+  eq('repairs a legacy unquoted name without losing base-commit',
+    repaired.frontmatter, { name: 'Phase 1: x', 'base-commit': 'abc' });
+  ok('legacy YAML is marked repaired', repaired.repaired === true);
+  ok('repair retains the original YAML error', /Nested mappings/.test(repaired.parseError));
+  eq('repair preserves the original body', repaired.body, '# body\r\n');
+
+  const withComments = fm.parse(
+    '---\nname: Phase 1: x#tag  # source: legacy\nheading: title: # legacy\nbase-commit: abc # source: HEAD\n---\n');
+  eq('repair excludes inline comments but preserves a literal hash in the name',
+    withComments.frontmatter, { name: 'Phase 1: x#tag', heading: 'title:', 'base-commit': 'abc' });
+
+  const nestedError = fm.parse('---\nname: Phase 1: x\nnested:\n  name: Phase 2: y\n---\n');
+  eq('repair does not rewrite nested fields', nestedError.frontmatter, {});
+  ok('nested YAML error remains unrepaired', nestedError.repaired === undefined);
+
+  const name = 'Phase 1: "x" \\ $&';
+  const quoted = fm.quoteScalar?.(name);
+  eq('quoteScalar round-trips YAML punctuation literally',
+    require('yaml').parse(`name: ${quoted}`).name, name);
 }
 
 // ============================================================

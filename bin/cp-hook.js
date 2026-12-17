@@ -118,10 +118,9 @@ function _runTickAuto(projectRoot) {
     return { code: 0, stdout: '', stderr: '', skipped: true };
   }
 
-  // Run cp tick NN-MM via the CLI so it goes through the normal commit
-  // path (audit-clean state regen + atomic commit message).
+  // Use the CLI's normal commit path. Auto-tick runs before the SUMMARY is written.
   const cpJs = path.join(__dirname, 'cp.js');
-  const r = spawnSync(process.execPath, [cpJs, 'tick', planId], {
+  const r = spawnSync(process.execPath, [cpJs, 'tick', planId, '--force'], {
     cwd: projectRoot,
     encoding: 'utf8',
   });

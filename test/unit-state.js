@@ -190,7 +190,7 @@ section('deriveState');
 {
   // Tick one plan, expect 50% and next plan = 01-02.
   const root = freshProject('derive-mid');
-  lifecycle.tickPlan(root, '01-01');
+  lifecycle.tickPlan(root, '01-01', { force: true });
   const d = state.deriveState(root);
   ok('mid: plan = 01-02', d.plan === '01-02');
   ok('mid: progress 50%', d.progressPercent === 50);
@@ -198,8 +198,8 @@ section('deriveState');
 {
   // All ticked, no SUMMARYs → Ready to write summary.
   const root = freshProject('derive-allticked');
-  lifecycle.tickPlan(root, '01-01');
-  lifecycle.tickPlan(root, '01-02');
+  lifecycle.tickPlan(root, '01-01', { force: true });
+  lifecycle.tickPlan(root, '01-02', { force: true });
   const d = state.deriveState(root);
   ok('all-ticked: status=Ready to write summary', d.status === 'Ready to write summary', `got ${d.status}`);
   ok('all-ticked: progress 100%', d.progressPercent === 100);
@@ -281,7 +281,7 @@ section('integration: tickPlan regenerates STATE');
   let st = fs.readFileSync(stPath, 'utf8');
   st = st.replace(/Plan: 01-01/, 'Plan: 99-99');
   fs.writeFileSync(stPath, st);
-  lifecycle.tickPlan(root, '01-01');
+  lifecycle.tickPlan(root, '01-01', { force: true });
   const after = fs.readFileSync(stPath, 'utf8');
   ok('tickPlan resyncs Plan line', /Plan: 01-02/.test(after), 'STATE was not regenerated after tick');
 }
@@ -289,7 +289,7 @@ section('integration: tickPlan regenerates STATE');
 section('integration: writeSummary regenerates STATE');
 {
   const root = freshProject('integ-summary');
-  lifecycle.tickPlan(root, '01-01');
+  lifecycle.tickPlan(root, '01-01', { force: true });
   // Create the key-file so file-existence check passes.
   fs.writeFileSync(path.join(root, 'a.js'), '// hi');
   execSync('git add -A && git commit -q -m "cp: add a.js"', { cwd: root });

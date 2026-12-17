@@ -6,6 +6,17 @@ this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Quote milestone and phase names in scaffolded YAML frontmatter. `cp audit`
+  can recover existing `base-commit` fields from legacy frontmatter with
+  unquoted colon-bearing names instead of incorrectly reporting them missing.
+- Resolve SUMMARY `key-files` against the Git repository root, including
+  when the planning project is in a nested directory.
+- `cp tick` refuses to mark a plan done without its SUMMARY unless `--force`
+  is passed. Post-commit auto-tick passes `--force` so it can still run before
+  a SUMMARY is written.
+
 ## [1.10.0] - 2026-06-02 — Skill Routing & Verify Gate
 
 The downstream WCCT-Copilot v4.7 milestone retrospective surfaced two real

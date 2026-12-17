@@ -196,9 +196,9 @@ cp install --uninstall-hooks
 
 Opt-in: after each commit, if the subject matches
 `cp(NN-MM[-slug]): ...` AND the commit touched ALL of plan `NN-MM`'s
-`expected-key-files`, the hook auto-ticks the plan and amends a
-trailing `cp: tick plan NN-MM` commit. Off by default — it subtly
-mutates history. To enable:
+`expected-key-files`, the hook runs `cp tick NN-MM --force` and creates a
+follow-up `cp: tick plan NN-MM` commit. Until you write the plan's SUMMARY,
+this leaves a `ticked-without-summary` audit finding. Off by default. To enable:
 
 ```bash
 cp config set behavior.post_commit tick-auto

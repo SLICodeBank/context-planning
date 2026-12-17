@@ -29,8 +29,9 @@ Usage:
                                   (--apply runs \`cp init\` after the audit)
   cp doctor [--json] [--quiet]    Show resolved config, provider status, GSD compat
   cp status [--json]              Show "you are here": current milestone, phase, next plan
-  cp tick <plan-id> [--undo] [--no-commit]
+  cp tick <plan-id> [--undo] [--no-commit] [--dry-run] [--force]
                                   Mark a plan done in ROADMAP + phase PLAN.md
+                                  (requires SUMMARY unless --undo or --force)
                                   (idempotent; commits unless --no-commit)
   cp write-summary <plan-id> --from <json-file> [--body <md-file>] [--overwrite]
                                   Write {NN-MM}-SUMMARY.md with validated frontmatter

@@ -3,7 +3,7 @@
 #   phase: "{{PHASE_NUM}}"     (for phase-tier DESIGN.md)
 #   milestone_slug: "{{MILESTONE_SLUG}}"  (for milestone-tier DESIGN.md)
 {{TIER_KEY}}
-milestone: {{MILESTONE_NAME}}
+milestone: {{MILESTONE_NAME_YAML}}
 status: proposed
 created: {{DATE}}
 updated: {{DATE}}

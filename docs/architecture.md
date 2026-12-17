@@ -353,7 +353,7 @@ A typical milestone:
 2. /cp-execute-phase   (for each phase 01, 02, ...)
      ├─ cp scaffold-phase N --name X --continue
      ├─ planner agent writes phases/NN-X/PLAN.md
-     ├─ executor agent walks <task> blocks; cp tick + cp write-summary per task
+     ├─ executor agent walks <task> blocks; cp write-summary then cp tick per plan
      └─ cp state regen
      │
 3. /cp-complete-milestone
