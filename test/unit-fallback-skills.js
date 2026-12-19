@@ -189,6 +189,52 @@ ok('empty frontmatter block is accepted as no frontmatter', () => {
   assert.ok(/^# Empty/.test(entry.body), entry && entry.body);
 });
 
+console.log('resolveFallbackSkill');
+
+ok('exact id match', () => {
+  const f = fixture();
+  const r = fb.resolveFallbackSkill(['writing-plans'], f.projectDir, { builtinDir: f.builtinDir });
+  assert.strictEqual(r.entry.id, 'writing-plans');
+  assert.strictEqual(r.matchKind, 'id');
+});
+
+ok('alias match, including cp:manual/<key>', () => {
+  const f = fixture();
+  const r = fb.resolveFallbackSkill(['cp:manual/review'], f.projectDir, { builtinDir: f.builtinDir });
+  assert.strictEqual(r.entry.id, 'code-review');
+  assert.strictEqual(r.matchKind, 'alias');
+});
+
+ok('id match on a later name beats alias match on an earlier name', () => {
+  const f = fixture();
+  const r = fb.resolveFallbackSkill(['plan', 'code-review'], f.projectDir, { builtinDir: f.builtinDir });
+  assert.strictEqual(r.entry.id, 'code-review');
+  assert.strictEqual(r.matchKind, 'id');
+});
+
+ok('project alias beats builtin alias', () => {
+  const f = fixture();
+  writeSkill(f.projectSkills, 'team-review', 'aliases: [review]', '# team review\n');
+  const r = fb.resolveFallbackSkill(['review'], f.projectDir, { builtinDir: f.builtinDir });
+  assert.strictEqual(r.entry.id, 'team-review');
+  assert.strictEqual(r.entry.origin, 'project');
+});
+
+ok('a single string name is accepted', () => {
+  const f = fixture();
+  const r = fb.resolveFallbackSkill('plan', f.projectDir, { builtinDir: f.builtinDir });
+  assert.strictEqual(r.entry.id, 'writing-plans');
+});
+
+ok('unknown, empty, and path-like names do not resolve', () => {
+  const f = fixture();
+  const opts = { builtinDir: f.builtinDir };
+  assert.strictEqual(fb.resolveFallbackSkill(['nope'], f.projectDir, opts), null);
+  assert.strictEqual(fb.resolveFallbackSkill([], f.projectDir, opts), null);
+  assert.strictEqual(fb.resolveFallbackSkill(['../code-review'], f.projectDir, opts), null);
+  assert.strictEqual(fb.resolveFallbackSkill(['code-review/../writing-plans'], f.projectDir, opts), null);
+});
+
 // ---- summary ----
 console.log(`\nunit-fallback-skills: ${pass} passed, ${fail} failed\n`);
 if (fail > 0) process.exit(1);
