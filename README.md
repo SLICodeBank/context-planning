@@ -588,7 +588,7 @@ files like any other committed agent instructions.
 
 | Key                       | Default | Effect |
 | ------------------------- | ------- | ------ |
-| `builtin_fallback_skills` | `true`  | `false` turns fallback skills off (exact v1.10 behaviour). |
+| `builtin_fallback_skills` | `true`  | `false` turns fallback skills off and restores v1.10 skill resolution and wave output. |
 | `inline_fallback_skills`  | `false` | `true` appends the skill body to the phase prompt as `[fallback-skill id="<id>"]…[/fallback-skill]`, for harnesses that can't read files outside the workspace (the bundled path lives in npm's global or npx directory). |
 
 **Licensing.** The bundled skills are modified derivatives of
