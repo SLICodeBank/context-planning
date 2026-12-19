@@ -179,6 +179,16 @@ ok('wrong-case skill file is skipped with a warning', () => {
   assert.ok(/rename the skill file to SKILL\.md/.test(err), err);
 });
 
+ok('empty frontmatter block is accepted as no frontmatter', () => {
+  const f = fixture();
+  const dir = path.join(f.projectSkills, 'empty-fm');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'SKILL.md'), '---\r\n---\r\n# Empty\r\n');
+  const entry = fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir }).find((e) => e.id === 'empty-fm');
+  assert.ok(entry, 'empty-fm listed');
+  assert.ok(/^# Empty/.test(entry.body), entry && entry.body);
+});
+
 // ---- summary ----
 console.log(`\nunit-fallback-skills: ${pass} passed, ${fail} failed\n`);
 if (fail > 0) process.exit(1);
