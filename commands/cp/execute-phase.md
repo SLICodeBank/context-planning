@@ -51,8 +51,15 @@ Find the resolved `execute` role under "Roles -> resolved skill":
 - Default: Superpowers' `subagent-driven-development` — fires one fresh
   subagent per task with two-stage review.
 - Alternative: Superpowers' `executing-plans` (simpler batch execution).
-- If the resolved provider is `manual`: walk through each task one at a
-  time, confirming intent, doing the work, running verification, committing.
+- If the resolved provider is `manual` or the execute skill is unavailable,
+  `cp doctor` shows `→ cp:fallback/<id>` for the role (typically
+  `cp:fallback/subagent-driven-development`). Follow that bundled fallback
+  skill — read the `fallback path` from the wave instruction, or
+  `templates/fallback-skills/<id>/SKILL.md` in the cp package (for a global
+  install, under `$(npm root -g)/context-planning/`;
+  `.planning/fallback-skills/<id>/SKILL.md` overrides it) — instead of
+  improvising inline steps. Do the same for the `review` and `verify` roles
+  in Steps 4–5.
 
 ## Step 4 — Delegate execution
 

@@ -136,7 +136,7 @@
         }
       },
       "manual": {
-        "description": "Inline fallback. cp emits step-by-step instructions instead of delegating to an external skill. Use this when no other workflow provider is installed.",
+        "description": "Built-in fallback. Roles resolve to cp:manual/<key> placeholders that cp maps to its bundled fallback skills (templates/fallback-skills/); the inline prompts below are the last resort. Use this when no other workflow provider is installed.",
         "detect": { "always": true },
         "skills": {
           "brainstorm": "cp:manual/brainstorm",

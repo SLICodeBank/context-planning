@@ -17,7 +17,8 @@ cp is **two cleanly-separated pillars sharing one CLI surface**:
 
 A thin **provider routing layer** maps role/skill names declared in
 workflow YAML to real skill paths inside whatever agent harness you
-use. A guaranteed `manual` fallback means cp runs end-to-end with no
+use. A guaranteed `manual` fallback, backed by bundled fallback skills
+(`templates/fallback-skills/`), means cp runs end-to-end with no
 external provider installed.
 
 ```
@@ -73,9 +74,14 @@ external provider installed.
 4. **Harness-agnostic.** The CLI is the source of truth. Each harness
    installer writes thin slash-skill shims that shell out to `cp`.
    No harness-specific logic lives in the engine.
-5. **Always runnable.** The `manual` provider resolves every role to
-   an inline prompt (`cp:manual/<role>`), so cp works even with no
-   external workflow provider installed.
+5. **Always runnable.** The `manual` provider maps every role to a
+   `cp:manual/<role>` placeholder, and `lib/fallback-skills.js`
+   resolves those placeholders — or any routed skill that isn't
+   available — to a bundled `cp:fallback/<id>` skill from
+   `templates/fallback-skills/` (or a project override in
+   `.planning/fallback-skills/`). cp works with no external workflow
+   provider installed; short inline prompts remain only as a last
+   resort.
 6. **Round-trip with humans.** Every Markdown file is hand-editable.
    `cp audit` + `cp reconcile` detect and repair drift so humans and
    agents can both edit `.planning/` without stepping on each other.
@@ -207,7 +213,9 @@ Each wave's printed block is machine-readable. For each phase:
 ```
 === PHASE: <id> ===
 role:        <role>
-skill:       <resolved-skill-path>    (e.g. writing-plans, or cp:manual/plan)
+skill:       <resolved-skill-path>    (e.g. writing-plans)
+fallback skill: cp:fallback/<id>      (v1.11 — only when the skill is unavailable)
+fallback path:  <path to that fallback SKILL.md>
 description: <description>
 depends_on:  [<parent ids>]
 outputs:     [<output file paths if declared>]
@@ -221,6 +229,23 @@ ADVANCE WITH:
 
 An agent harness can parse this deterministically. The full grammar is
 in [`docs/workflow/reference.md`](./workflow/reference.md).
+
+**Fallback skills (v1.11).** When a phase's skill can't be loaded —
+provider not detected, skill missing from the provider's catalog, a
+`cp:manual/<key>` placeholder, or a routing key the active provider
+doesn't map — `resolvePhaseSkill` (`lib/runtime.js`) asks
+`lib/fallback-skills.js` for a match in the bundled catalog
+(`templates/fallback-skills/<id>/SKILL.md`, shadowed by
+`.planning/fallback-skills/<id>/SKILL.md`). Matching is exact id, then
+exact alias. The wave keeps `invoke skill: <requested>` only when the
+requested name is loadable, adds the `fallback skill:` and
+`fallback path:` lines plus a `[resolution] fallback: …` line, and
+accepts either `invoked_skill: <requested>` or
+`invoked_skill: cp:fallback/<id>` as the attestation. With no match,
+the legacy manual-prompt → subagent-dispatch chain applies. Setting
+`cp.behavior.builtin_fallback_skills` to `false` restores v1.10
+behaviour; `inline_fallback_skills: true` appends the skill body to the
+phase prompt.
 
 ## Pillar 2 — State layer
 
@@ -296,11 +321,13 @@ project-level overrides in `.planning/config.json`.
   "manual": {
     "detect": { "always": true },        // always wins as fallback
     "skills": {
-      "plan": "cp:manual/plan",          // resolves to an inline prompt
+      "plan": "cp:manual/plan",          // alias of bundled cp:fallback/writing-plans
+      "ui_design": "cp:manual/ui_design", // alias of bundled cp:fallback/ui-design
       // ...
     },
     "prompts": {
-      "plan": "You are running the cp MANUAL plan fallback. ..."
+      // last resort when no fallback skill matches (e.g. finish, worktree)
+      "finish": "You are running the cp MANUAL finish fallback. ..."
     }
   }
 }
@@ -316,9 +343,18 @@ project-level overrides in `.planning/config.json`.
    `skills.plan` value is returned (falling back to `manual` if the
    active provider doesn't declare that role).
 
+`lib/runtime.js:resolvePhaseSkill` then checks that the resolved skill
+is actually available. If it isn't (or it's a `cp:manual/<key>`
+placeholder), it attaches a bundled fallback skill from
+`lib/fallback-skills.js` — the catalog in
+`templates/fallback-skills/<id>/SKILL.md`, with project overrides in
+`.planning/fallback-skills/<id>/SKILL.md` — and the wave emits
+`fallback skill: cp:fallback/<id>` plus its `fallback path:`.
+
 `cp doctor` prints the resolved provider plus the role-by-role
 resolution table so you can see exactly which skill paths each role
-will route to.
+will route to, with `→ cp:fallback/<id>` on roles that would fall back
+(`--json`: `fallbackSkill`).
 
 To write your own provider, drop a `providers.<name>` block into your
 config. See [`docs/writing-providers.md`](./writing-providers.md).
