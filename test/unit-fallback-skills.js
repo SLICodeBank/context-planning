@@ -313,6 +313,15 @@ ok('catalog rejects duplicate aliases and aliases equal to another id', () => {
   assert.ok(/alias "code-review" is another skill's id/.test(errors), errors);
 });
 
+ok('bundled body must not contain upstream-only references', () => {
+  const f = fixture();
+  writeSkill(f.builtinDir, 'leftover', validFm('leftover', ['leftover-alias']),
+    '# Leftover\n\nNext, use superpowers:writing-plans and track it in TodoWrite.\n');
+  const errors = fb.validateFallbackSkill(entryOf(f, 'leftover'), { bundled: true }).join('\n');
+  assert.ok(/upstream skill reference/.test(errors), errors);
+  assert.ok(/harness-specific tool name/.test(errors), errors);
+});
+
 ok('bundled validation reports folders the loader drops', () => {
   const f = fixture();
   writeSkill(f.builtinDir, 'broken-yaml', 'name: [unclosed', '# broken\n');
