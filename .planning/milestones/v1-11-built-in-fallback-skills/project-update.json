@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "milestone": "v1.11 Built-in Fallback Skills",
+  "ops": [
+    {
+      "op": "mark-validated",
+      "match": "v1.10 Skill Routing & Verify Gate",
+      "version": "v1.10 (published as `context-planning@1.10.0`; 1.10.1 hotfix)"
+    },
+    {
+      "op": "add-active",
+      "text": "v1.11 Built-in Fallback Skills: ship a package-internal fallback skill catalog (`templates/fallback-skills/<id>/SKILL.md`, overridable per project in `.planning/fallback-skills/<id>/SKILL.md`) so workflows keep rich guidance when superpowers or a requested skill is unavailable. 9 cp-adapted skills: brainstorming, writing-plans, subagent-driven-development, test-driven-development, code-review, systematic-debugging, verification-before-completion, dispatching-parallel-agents (from obra/superpowers, MIT) + ui-design (from pbakaus/impeccable Apache-2.0 + Vercel web-design-guidelines MIT). Exact id/alias lookup only; one availability rule (provider detected AND skill in probe-able catalog); harness-first wave format (`invoke skill: <requested>` + `fallback skill: cp:fallback/<id>` + `fallback path:`); per-phase attestation audit (fixes execute-skill false positives); `behavior.builtin_fallback_skills` / `behavior.inline_fallback_skills` switches; THIRD_PARTY_NOTICES + commit-SHA provenance + dev-only `scripts/sync-fallback-skills.js`. Spec: `docs/superpowers/specs/2026-12-19-v1.11-built-in-fallback-skills-design.md`.",
+      "version": "v1.11"
+    }
+  ],
+  "key_decisions_proposed": [
+    {
+      "decision": "Fallback skills are package-internal, not harness-installed",
+      "rationale": "No duplicate /skills when superpowers is installed; projects opt into overrides via .planning/fallback-skills/",
+      "outcome": "v1.11 — templates/fallback-skills/ + lib/fallback-skills.js"
+    },
+    {
+      "decision": "Harness-first fallback: keep `invoke skill: <requested>` and add `fallback skill:`",
+      "rationale": "cp detection is a plugin-root heuristic; the harness is authoritative about loadable skills",
+      "outcome": "v1.11 — wave format + attestation accepts requested name or cp:fallback/<id>"
+    },
+    {
+      "decision": "Fallback lookup is exact id/alias only (no fuzzy, no role)",
+      "rationale": "Substring token matcher misfires on short tokens; roles are personas since v1.5 and are absent at mark-complete",
+      "outcome": "v1.11 — deterministic resolveFallbackSkill"
+    }
+  ],
+  "notes": [
+    "Key Decisions rows are not supported by `cp project update` ops; add them to PROJECT.md during the docs/release phase.",
+    "PROJECT.md has two `### Active` headings; ops target the second one (where v1.10 lives). Stale v1.2/v1.5/v1.6 bullets in the first Active section are out of scope for v1.11."
+  ]
+}

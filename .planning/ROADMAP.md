@@ -710,6 +710,26 @@ Plans:
 ### Phase 117: milestone-yaml-verify-phase-and-integration-tests
 
 ### Phase 118: docs-changelog-release
+
+### 🚧 v1.11 Built-in Fallback Skills (In Progress)
+
+### Phase 119: brainstorm
+
+### Phase 120: propose-project-updates
+
+### Phase 121: review
+
+### Phase 122: fallback-catalog-loader
+
+### Phase 123: engineering-fallback-skills
+
+### Phase 124: ui-design-fallback-skill
+
+### Phase 125: runtime-fallback-resolution
+
+### Phase 126: fallback-attestation-audit-doctor
+
+### Phase 127: fallback-sync-docs-release
 ## Progress
 
 **Execution Order:**

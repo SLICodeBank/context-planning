@@ -1,0 +1,3 @@
+# Maintainer sync script, docs, CHANGELOG, and 1.11.0 release prep
+
+Add dev-only scripts/sync-fallback-skills.js (spec §5): --check reuses validateFallbackSkill + notices coverage + upstream-leftover lint; --diff --source <owner/repo>=<checkout> runs git diff <ref>..HEAD -- <path> per sourced skill, auto-detecting the superpowers plugin checkout; no network. Update README (fallback catalog + overrides + switches), docs/writing-providers.md (stale manual-provider text), commands/cp/workflow-run.md Step 3 (fallback is automatic), PROJECT.md Key Decisions rows, CHANGELOG [1.11.0], package.json version 1.11.0. Do not publish to npm or push without explicit user approval.

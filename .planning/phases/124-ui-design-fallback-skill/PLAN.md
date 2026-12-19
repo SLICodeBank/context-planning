@@ -1,0 +1,3 @@
+# ui-design fallback skill synthesized from Impeccable + Vercel guidelines
+
+Author templates/fallback-skills/ui-design/SKILL.md: framework-agnostic UI design/review playbook combining pbakaus/impeccable craft rules (surface modes, brief wins, refinement vs redesign, anti-slop hierarchy/typography/color/motion checklist) with vercel-labs web-design-guidelines / web-interface-guidelines (landmarks, keyboard/focus, forms, reduced motion, responsive, composition), capturing tokens in DESIGN.md; no .impeccable/ or npx binaries. Record upstream_sources with commit SHAs and licenses (Apache-2.0, MIT). Append Apache-2.0 text + Impeccable attribution and Vercel MIT texts to THIRD_PARTY_NOTICES.md. Bundled-catalog validation test covers it.

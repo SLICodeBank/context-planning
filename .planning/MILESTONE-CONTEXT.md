@@ -1,52 +1,39 @@
 # MILESTONE-CONTEXT
 
-> Active milestone: **v1.10 Skill Routing & Verify Gate**
-> Slug: `v1-10-skill-routing-verify-gate`
-> Status: planning (post-brainstorm) — 2026-06-02
+> Active milestone: **v1.11 Built-in Fallback Skills**
+> Slug: `v1-11-built-in-fallback-skills`
+> Status: planning (post-brainstorm) — 2026-12-19
 
 ## One-paragraph framing
 
-Two real framework bugs surfaced by a downstream consumer's v4.7
-retrospective get fixed in v1.10.0: silent skill-routing failures
-(`lib/provider.js#resolveSkill` checks provider install but not
-per-skill `SKILL.md` existence) and prose-only verification gates
-(`milestone.yaml` review phase reads code but never runs it). Fix
-adds per-skill availability check + parens-sigil opt-in fuzzy
-matching + five-step resolution chain, plus a new `cp run-verify`
-scaffold phase inserted before review with `depends_on` wiring.
-Three other retro items already fixed in v1.9 or were non-bugs.
+`context-planning` v1.11.0 ships a self-contained **Built-in Fallback Skill Catalog** (`templates/fallback-skills/<id>/SKILL.md`, overridable per project at `.planning/fallback-skills/<id>/SKILL.md`) so workflows have rich, structured procedural guidance whenever `superpowers` (or a custom/domain skill) is not installed or unavailable. Nine initial skills are adapted natively to `cp`'s `.planning/` artifacts: eight core engineering workflows adapted from `obra/superpowers` (`brainstorming`, `writing-plans`, `subagent-driven-development`, `test-driven-development`, `code-review`, `systematic-debugging`, `verification-before-completion`, `dispatching-parallel-agents`) plus `ui-design` synthesized from `pbakaus/impeccable` and `vercel-labs/agent-skills`. External skills still win when available (provider detected + skill in its catalog). Otherwise the wave keeps `invoke skill: <requested>` (harness-first) and adds `fallback skill: cp:fallback/<id>` + `fallback path:`; attestation accepts either name, and the audit compares each phase against its own `resolved_skill`/`requested_skill`. Upstream provenance (commit-SHA `ref`s), `THIRD_PARTY_NOTICES.md`, and a dev-only `scripts/sync-fallback-skills.js` support future updates.
 
 ## Hard constraints (inherited)
 
 - GSD round-trip compatibility (`cp gsd-import` must remain clean).
-- No external services / no telemetry.
-- Zero runtime deps in `bin/`/`lib/`; test deps OK.
+- No external services / no network calls in `bin/` or `lib/` / no telemetry.
+- Minimal runtime deps (`yaml` only); zero duplicate skill clutter in `.github/skills/`.
+- Full `npm test` must pass on CI hosts without superpowers (Ubuntu + Windows).
 
 ## Locked decisions
 
 | Topic | Decision |
 |---|---|
-| Scope | 2 real bugs (skill probe + verify gate) + PowerShell docs blurb |
-| Version bump | 1.10.0 (minor) |
-| Sigil syntax | `(skill-name)` — parens-wrap, YAML-safe at any position |
-| Sigil policy | Strict by default; fuzzy ONLY when SP has no exact match |
-| Fuzzy algorithm | role-filter → tokenize on `-`/`_` → token-overlap with substring → threshold ≥ 0.5 → tiebreak score>shortest>alpha |
-| Resolution chain | sigil-fuzzy → exact → manual prompt inline → subagent-dispatch directive → bare phase prompt |
-| Diagnostic | ONE consolidated block at workflow start (✓/ℹ/⚠), no per-wave noise |
-| Verify gate | `kind: scaffold` real CLI exec; opt-out via `behavior.verify: false` / `--skip-verify` |
-| Autonomy | Never prompts user mid-workflow; never auto-installs or auto-rewrites config |
-| Sequencing | 5 phases: P1 provider → P2 runtime → P3 verify-cmd → P4 milestone.yaml → P5 docs+release |
-| Release | Single `npm publish` after Phase 5 |
-
-## Verified non-bugs (no work)
-
-- STATE.md auto-rollover — already fixed v1.9.0 Bug C (commit `92d14a9`).
-- Empty `finalize` prompt — by-design (`kind: scaffold` runs `cp milestone-finalize`).
-- Auto-staging `.planning/` — per-project policy.
+| Delivery model | Package-internal `templates/fallback-skills/<id>/SKILL.md` + optional `.planning/fallback-skills/<id>/SKILL.md` overrides (no `.github/skills/` clutter) |
+| Content authoring | Adapted to cp artifacts and templates; end at phase boundary (no skill chaining); follow calling command's git policy; no worktrees/external binaries |
+| Licensing | `templates/fallback-skills/THIRD_PARTY_NOTICES.md` with full MIT (superpowers, Vercel) + Apache-2.0 (Impeccable) texts and modification notice |
+| Update strategy | Frontmatter `upstream_sources[{repo,path,ref,license}]` + `last_synced`; dev-only `scripts/sync-fallback-skills.js --check / --diff`; project overrides |
+| Initial catalog (9) | `brainstorming`, `writing-plans`, `subagent-driven-development`, `test-driven-development`, `code-review`, `systematic-debugging`, `verification-before-completion`, `dispatching-parallel-agents`, `ui-design` |
+| Lookup | Exact id → exact alias only (project beats builtin). No fuzzy, no role matching |
+| Availability rule | External skill available iff owning provider detected AND (no probe-able catalog OR skill exists); applied to routing-key, pinned, exact, and sigil paths |
+| New routing keys | `parallel` → `dispatching-parallel-agents` (superpowers + manual); `ui_design` in manual only; `CONFIG_FALLBACKS` `ui_design_skill: ui-design` (strict) |
+| Wave contract | Harness-first: `invoke skill: <requested>` (when real) + `fallback skill: cp:fallback/<id>` + `fallback path:`; `behavior.inline_fallback_skills` (default false) inlines body |
+| Attestation & audit | Accept `<requested>` or `cp:fallback/<id>`; audit compares per phase against persisted `resolved_skill`/`requested_skill` (fixes existing execute-skill false positives); legacy records unchanged |
+| Switch | `behavior.builtin_fallback_skills` (default true); `false` = exact v1.10 behavior |
 
 ## See also
 
-- `.planning/milestones/v1-10-skill-routing-verify-gate/DESIGN.md`
-- `docs/superpowers/specs/2026-06-02-v1.10-skill-routing-verify-gate-design.md`
-- Inbox seeds (superseded): `.planning/INBOX.md` entries #4 → #5 → #6 → #7 → #8
+- `.planning/milestones/v1-11-built-in-fallback-skills/DESIGN.md`
+- `docs/superpowers/specs/2026-12-19-v1.11-built-in-fallback-skills-design.md`
 - `PROJECT.md`, `ROADMAP.md`, `STATE.md`
+
