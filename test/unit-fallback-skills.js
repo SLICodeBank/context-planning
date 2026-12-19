@@ -1,0 +1,150 @@
+'use strict';
+
+/**
+ * v1.11 unit tests for lib/fallback-skills.js — catalog listing,
+ * project overrides, exact resolution, and validation.
+ */
+
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const fb = require('../lib/fallback-skills');
+
+let pass = 0;
+let fail = 0;
+
+function ok(label, fn) {
+  try {
+    fn();
+    console.log(`  ✓ ${label}`);
+    pass += 1;
+  } catch (e) {
+    console.error(`  ✗ ${label}`);
+    console.error(`    ${e.message}`);
+    fail += 1;
+  }
+}
+
+function tmp(prefix) {
+  return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+}
+
+function writeSkill(rootDir, id, fmText, body) {
+  const dir = path.join(rootDir, id);
+  fs.mkdirSync(dir, { recursive: true });
+  const head = fmText == null ? '' : `---\n${fmText}\n---\n`;
+  fs.writeFileSync(path.join(dir, 'SKILL.md'), head + (body == null ? `# ${id}\n\nSteps.\n` : body));
+}
+
+function captureStderr(fn) {
+  const orig = process.stderr.write;
+  let out = '';
+  process.stderr.write = (chunk) => { out += String(chunk); return true; };
+  try { fn(); } finally { process.stderr.write = orig; }
+  return out;
+}
+
+function validFm(id, aliases) {
+  return [
+    `name: ${id}`,
+    `description: "${id} fallback"`,
+    `aliases: [${aliases.map((a) => JSON.stringify(a)).join(', ')}]`,
+    'last_synced: "2026-12-19"',
+    'upstream_sources:',
+    '  - repo: obra/superpowers',
+    `    path: skills/${id}/SKILL.md`,
+    '    ref: f2cbfbefebbfef77321e4c9abc9e949826bea9d7',
+    '    license: MIT',
+  ].join('\n');
+}
+
+function fixture() {
+  const builtinDir = tmp('cp-fb-builtin-');
+  const projectDir = tmp('cp-fb-project-');
+  writeSkill(builtinDir, 'writing-plans', validFm('writing-plans', ['plan', 'cp:manual/plan']));
+  writeSkill(builtinDir, 'code-review', validFm('code-review', ['review', 'cp:manual/review']));
+  return {
+    builtinDir,
+    projectDir,
+    projectSkills: path.join(projectDir, '.planning', 'fallback-skills'),
+  };
+}
+
+function ids(entries) {
+  return entries.map((e) => e.id);
+}
+
+console.log('\nunit-fallback-skills:');
+console.log('listFallbackSkills');
+
+ok('lists builtin skills sorted by id with parsed frontmatter', () => {
+  const f = fixture();
+  const list = fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir });
+  assert.deepStrictEqual(ids(list), ['code-review', 'writing-plans']);
+  const wp = list[1];
+  assert.strictEqual(wp.origin, 'builtin');
+  assert.strictEqual(wp.name, 'writing-plans');
+  assert.strictEqual(wp.description, 'writing-plans fallback');
+  assert.deepStrictEqual(wp.aliases, ['plan', 'cp:manual/plan']);
+  assert.strictEqual(wp.lastSynced, '2026-12-19');
+  assert.strictEqual(wp.upstreamSources[0].ref, 'f2cbfbefebbfef77321e4c9abc9e949826bea9d7');
+  assert.strictEqual(wp.path, path.join(f.builtinDir, 'writing-plans', 'SKILL.md'));
+  assert.ok(/# writing-plans/.test(wp.body));
+  assert.ok(!/^---/.test(wp.body), 'body must not include frontmatter');
+});
+
+ok('project skill with the same id shadows the builtin', () => {
+  const f = fixture();
+  writeSkill(f.projectSkills, 'writing-plans', 'name: writing-plans\naliases: [plan]', '# team plan\n');
+  const list = fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir });
+  assert.deepStrictEqual(ids(list), ['code-review', 'writing-plans']);
+  const wp = list.find((e) => e.id === 'writing-plans');
+  assert.strictEqual(wp.origin, 'project');
+  assert.ok(/team plan/.test(wp.body));
+});
+
+ok('project-only skill without frontmatter extends the catalog', () => {
+  const f = fixture();
+  writeSkill(f.projectSkills, 'deploy-checklist', null, '# Deploy\n');
+  const list = fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir });
+  const deploy = list.find((e) => e.id === 'deploy-checklist');
+  assert.ok(deploy, 'deploy-checklist listed');
+  assert.strictEqual(deploy.origin, 'project');
+  assert.strictEqual(deploy.name, 'deploy-checklist');
+  assert.deepStrictEqual(deploy.aliases, []);
+});
+
+ok('malformed project override is ignored with a warning; builtin stays', () => {
+  const f = fixture();
+  writeSkill(f.projectSkills, 'writing-plans', 'name: [unclosed', '# broken\n');
+  let list;
+  const err = captureStderr(() => {
+    list = fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir });
+  });
+  assert.ok(/malformed/.test(err), `expected malformed warning, got: ${err}`);
+  assert.strictEqual(list.find((e) => e.id === 'writing-plans').origin, 'builtin');
+});
+
+ok('folders without SKILL.md or with invalid ids are skipped', () => {
+  const f = fixture();
+  fs.mkdirSync(path.join(f.builtinDir, 'empty-dir'));
+  writeSkill(f.builtinDir, 'Bad_Name', validFm('Bad_Name', ['bad']));
+  let list;
+  const err = captureStderr(() => {
+    list = fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir });
+  });
+  assert.deepStrictEqual(ids(list), ['code-review', 'writing-plans']);
+  assert.ok(/Bad_Name/.test(err), `expected invalid-id warning, got: ${err}`);
+});
+
+ok('missing catalog directories yield an empty list', () => {
+  const projectDir = tmp('cp-fb-empty-');
+  const list = fb.listFallbackSkills(projectDir, { builtinDir: path.join(projectDir, 'nope') });
+  assert.deepStrictEqual(list, []);
+});
+
+// ---- summary ----
+console.log(`\nunit-fallback-skills: ${pass} passed, ${fail} failed\n`);
+if (fail > 0) process.exit(1);
