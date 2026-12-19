@@ -360,6 +360,7 @@ const BUNDLED_ALIASES = {
   'systematic-debugging': ['debug', 'cp:manual/debug'],
   'verification-before-completion': ['verify', 'cp:manual/verify'],
   'dispatching-parallel-agents': ['parallel', 'cp:manual/parallel'],
+  'ui-design': ['ui', 'ui_design', 'frontend-design', 'web-design-guidelines', 'impeccable', 'cp:manual/ui_design'],
 };
 
 ok('bundled catalog is valid', () => {
