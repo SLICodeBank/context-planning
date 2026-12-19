@@ -731,6 +731,9 @@ Plans:
 
 ### Phase 124: ui-design-fallback-skill
 
+Plans:
+- [x] 124-01: ui-design fallback skill (Impeccable + Vercel Web Interface Guidelines) + notices
+
 ### Phase 125: runtime-fallback-resolution
 
 ### Phase 126: fallback-attestation-audit-doctor
