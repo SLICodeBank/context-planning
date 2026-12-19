@@ -745,6 +745,9 @@ Plans:
 - [x] 126-01: run-state encoding + fallback attestation persistence, per-phase audit, cp doctor fallback hints
 
 ### Phase 127: fallback-sync-docs-release
+
+Plans:
+- [x] 127-01: sync-fallback-skills maintainer script, docs, CHANGELOG, version 1.11.0
 ## Progress
 
 **Execution Order:**
