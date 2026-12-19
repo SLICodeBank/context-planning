@@ -7,6 +7,32 @@ const { repoRoot, planningDir } = require('../../lib/paths');
 const provider = require('../../lib/provider');
 const compat = require('../../lib/gsd-compat');
 const lifecycle = require('../../lib/lifecycle');
+const fallbackSkills = require('../../lib/fallback-skills');
+
+const ROLES = [
+  'brainstorm', 'plan', 'execute', 'review',
+  'finish', 'worktree', 'tdd', 'debug', 'verify',
+  'parallel', 'ui_design',
+];
+
+/**
+ * v1.11: the bundled fallback skill a role would use when its resolved skill
+ * is unavailable (provider missing, cp placeholder, unmapped key, or a
+ * probe-able catalog that lacks the skill). Returns 'cp:fallback/<id>' or null.
+ */
+function fallbackFor(role, rr, cfg, root, entries) {
+  if (provider.cpGet(cfg, 'behavior.builtin_fallback_skills', true) === false) return null;
+  const skill = rr.skill;
+  let unavailable = !!rr.fallback || !rr.installed || !skill || /^cp:/.test(skill);
+  if (!unavailable) {
+    const catalog = provider.listProviderSkills(rr.name, cfg, root);
+    unavailable = catalog.length > 0 && !catalog.includes(skill);
+  }
+  if (!unavailable) return null;
+  const names = [skill, `cp:manual/${role}`, role].filter(Boolean);
+  const hit = fallbackSkills.resolveFallbackSkill(names, root, { entries });
+  return hit ? `cp:fallback/${hit.entry.id}` : null;
+}
 
 function run(args = []) {
   const jsonMode = args.includes('--json');
@@ -18,6 +44,7 @@ function run(args = []) {
   const configured = cpBlock.workflow_provider || 'superpowers';
   const detect = require('../../lib/detect');
   const report = detect.detectAllInstalled(cfg);
+  const fallbackEntries = fallbackSkills.listFallbackSkills(root);
 
   // --fix-dual-plan: archive loser when a phase has both short-form and long-form PLAN.md
   if (fixDualPlanMode) {
@@ -39,18 +66,15 @@ function run(args = []) {
 
   // --json: machine-parsable full report
   if (jsonMode) {
-    const roles = [
-      'brainstorm', 'plan', 'execute', 'review',
-      'finish', 'worktree', 'tdd', 'debug', 'verify',
-    ];
     const resolvedRoles = {};
-    for (const role of roles) {
+    for (const role of ROLES) {
       const rr = provider.resolveSkill(role, root);
       resolvedRoles[role] = {
         provider: rr.name,
         skill: rr.skill,
         installed: rr.installed,
         fallback: !!rr.fallback,
+        fallbackSkill: fallbackFor(role, rr, cfg, root, fallbackEntries),
       };
     }
     const json = {
@@ -68,16 +92,13 @@ function run(args = []) {
   // --quiet: minimal output (configured + roles only)
   if (quiet) {
     console.log(`Configured: ${configured}`);
-    const roles = [
-      'brainstorm', 'plan', 'execute', 'review',
-      'finish', 'worktree', 'tdd', 'debug', 'verify',
-    ];
-    for (const role of roles) {
+    for (const role of ROLES) {
       const rr = provider.resolveSkill(role, root);
       const tag = rr.fallback ? ` [fallback]` : '';
       const skill = rr.skill || '(none)';
       const mark = rr.installed ? '✓' : '✗';
-      console.log(`  ${mark} ${role.padEnd(10)} -> ${rr.name}/${skill}${tag}`);
+      const fb = fallbackFor(role, rr, cfg, root, fallbackEntries);
+      console.log(`  ${mark} ${role.padEnd(10)} -> ${rr.name}/${skill}${tag}${fb ? ` → ${fb}` : ''}`);
     }
     return;
   }
@@ -130,17 +151,14 @@ function run(args = []) {
   console.log(`\nConfigured workflow_provider:  ${configured}       [\`cp config set workflow_provider <name>\` to switch]`);
 
   // Section 4: Roles
-  const roles = [
-    'brainstorm', 'plan', 'execute', 'review',
-    'finish', 'worktree', 'tdd', 'debug', 'verify',
-  ];
   console.log(`\nRoles → resolved skill:`);
-  for (const role of roles) {
+  for (const role of ROLES) {
     const rr = provider.resolveSkill(role, root);
     const tag = rr.fallback ? ` [fallback from missing ${rr.primaryMissing}]` : '';
     const skill = rr.skill || '(no mapping)';
     const mark = rr.installed ? '✓' : '✗';
-    console.log(`  ${mark} ${role.padEnd(10)} -> ${rr.name}/${skill}${tag}`);
+    const fb = fallbackFor(role, rr, cfg, root, fallbackEntries);
+    console.log(`  ${mark} ${role.padEnd(10)} -> ${rr.name}/${skill}${tag}${fb ? ` → ${fb}` : ''}`);
   }
 
   // Section 5: GSD compat
