@@ -214,6 +214,79 @@ section('Fixture 7: resolved_skill=(absent) in run-state → no finding (scaffol
     `got ${findings.length}: ${JSON.stringify(findings)}`);
 }
 
+// v1.11: records carrying resolved_skill are checked per phase.
+function writeRecord(root, slug, fileName, data) {
+  const dir = path.join(root, '.planning', '.run-state', slug);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, fileName), JSON.stringify(data));
+}
+
+function findingsFor(executeSkill, records) {
+  const root = mkProject({ executeSkill });
+  for (const [file, data] of records) writeRecord(root, 'run-v111', file, data);
+  return audit.checkSkillResolvedButNotLoaded(root, { phases: audit._listPhaseDirs(root) });
+}
+
+section('Fixture 8: fallback attested as resolved → no finding (even without the execute gate)');
+{
+  const f = findingsFor('custom-skill-not-in-list', [
+    ['ui.json', { invoked_skill: 'cp:fallback/ui-design', resolved_skill: 'cp:fallback/ui-design' }],
+  ]);
+  ok('no findings', f.length === 0, JSON.stringify(f));
+}
+
+section('Fixture 9: requested skill attested instead of its fallback → no finding');
+{
+  const f = findingsFor('custom-skill-not-in-list', [
+    ['plan.json', { invoked_skill: 'writing-plans', resolved_skill: 'cp:fallback/writing-plans', requested_skill: 'writing-plans' }],
+  ]);
+  ok('no findings', f.length === 0, JSON.stringify(f));
+}
+
+section('Fixture 10: phase skill differs from the execute skill → no false positive');
+{
+  const f = findingsFor('superpowers/subagent-driven-development', [
+    ['brainstorm.json', { invoked_skill: 'brainstorming', resolved_skill: 'brainstorming' }],
+  ]);
+  ok('no findings', f.length === 0, JSON.stringify(f));
+}
+
+section('Fixture 11: per-phase mismatch → MEDIUM naming the accepted skills');
+{
+  const f = findingsFor('custom-skill-not-in-list', [
+    ['plan.json', { invoked_skill: 'brainstorming', resolved_skill: 'writing-plans' }],
+  ]);
+  ok('one finding', f.length === 1, JSON.stringify(f));
+  ok('MEDIUM', f[0] && f[0].severity === 'MEDIUM');
+  ok('names the resolved skill', f[0] && /writing-plans/.test(f[0].message), f[0] && f[0].message);
+}
+
+section('Fixture 12: inline execution despite a bundled fallback → LOW naming the fallback');
+{
+  const f = findingsFor('custom-skill-not-in-list', [
+    ['review.json', { invoked_skill: '(inline-fallback)', resolved_skill: 'cp:fallback/code-review' }],
+  ]);
+  ok('one finding', f.length === 1, JSON.stringify(f));
+  ok('LOW', f[0] && f[0].severity === 'LOW');
+  ok('names the fallback', f[0] && /cp:fallback\/code-review/.test(f[0].message), f[0] && f[0].message);
+}
+
+section('Fixture 13: per-phase record with no attestation → MEDIUM');
+{
+  const f = findingsFor('custom-skill-not-in-list', [
+    ['plan.json', { invoked_skill: '<unrecorded>', resolved_skill: 'writing-plans' }],
+  ]);
+  ok('one MEDIUM finding', f.length === 1 && f[0].severity === 'MEDIUM', JSON.stringify(f));
+}
+
+section('Fixture 14: encoded fan-out file name is reported by its phase id');
+{
+  const f = findingsFor('custom-skill-not-in-list', [
+    ['child-plan%3A%3Aitem-1.json', { invoked_skill: 'brainstorming', resolved_skill: 'writing-plans' }],
+  ]);
+  ok('decoded phase id in message', f[0] && /Phase "child-plan::item-1"/.test(f[0].message), JSON.stringify(f));
+}
+
 // ---- summary ----
 console.log(`\n  ${passed} passing, ${failed} failing`);
 if (failed > 0) process.exit(1);
