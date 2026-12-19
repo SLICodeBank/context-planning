@@ -565,7 +565,7 @@ followed — the loaded skill or the fallback:
 `invoke skill:` appears only when the requested name is a loadable
 skill; for `cp:manual/*` placeholders the wave shows just the
 `fallback skill:` and `fallback path:` lines. `cp doctor` marks roles
-that would fall back (`ui_design -> superpowers/(none) →
+that would fall back (`ui_design -> superpowers/(no mapping) →
 cp:fallback/ui-design`; `--json` adds a `fallbackSkill` field per
 role).
 
@@ -607,12 +607,13 @@ node scripts/sync-fallback-skills.js --check
 # validate every bundled skill, its provenance, and THIRD_PARTY_NOTICES.md
 
 node scripts/sync-fallback-skills.js --diff [--source <owner/repo>=<checkout>]
-# show upstream changes since each skill's pinned ref, from local checkouts
+# diffstat of upstream changes since each skill's pinned ref, from local checkouts
 ```
 
 `--diff` uses the Superpowers plugin checkout under
-`~/.copilot/installed-plugins` automatically when present. `npm test`
-runs the same catalog validation.
+`~/.copilot/installed-plugins` automatically when present, and prints the
+upstream HEAD so you can `git diff <ref>..HEAD -- <path>` for details before
+updating a skill and its `ref`. `npm test` runs the same catalog validation.
 
 ---
 

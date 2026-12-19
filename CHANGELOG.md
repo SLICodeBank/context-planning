@@ -39,8 +39,8 @@ a non-loadable `invoke skill: cp:manual/<key>` directive.
   `fallback skill: cp:fallback/<id>`, `fallback path: <SKILL.md>`, and a
   `[resolution] fallback:` line. Attestation accepts either name.
 - **Switches** under `cp.behavior`:
-  - `builtin_fallback_skills` (default `true`; `false` restores v1.10
-    behavior).
+  - `builtin_fallback_skills` (default `true`; `false` restores v1.10 skill
+    resolution and wave output).
   - `inline_fallback_skills` (default `false`; `true` embeds the skill body for
     harnesses that can't read files outside the workspace).
 - **Routing keys** `parallel` (→ `dispatching-parallel-agents`) and
@@ -50,7 +50,8 @@ a non-loadable `invoke skill: cp:manual/<key>` directive.
   `→ cp:fallback/<id>` per role (`fallbackSkill` in `--json`).
 - **`scripts/sync-fallback-skills.js`** (dev-only, not shipped, offline):
   - `--check` validates the bundled catalog and the license notices.
-  - `--diff` shows the upstream changes since each pinned ref.
+  - `--diff` prints a diffstat of upstream changes since each pinned ref, plus
+    the upstream HEAD.
 
 ### Changed
 
@@ -67,8 +68,11 @@ a non-loadable `invoke skill: cp:manual/<key>` directive.
 
 - **`skill-resolved-but-not-loaded` false positives.** The audit compared every
   phase (brainstorm, plan, …) against the project's execute skill. It now
-  checks each phase against its own resolved or requested skill. Legacy
-  records without `resolved_skill` keep the old check.
+  checks each phase against its own resolved or requested skill. The new check
+  applies to records written by v1.11 (`attestation_version: 2`), and to older
+  records only where v1.10 already audited (a reviewer-bearing execute skill),
+  so upgrading adds no new findings. `cp:manual/*` placeholder records are
+  never audited.
 - **Fan-out child attestations on Windows.** Attestations for child phases
   (`child-plan::<item>`) were never written, because `:` is invalid in Windows
   file names. Run-state file names are now URI-encoded.

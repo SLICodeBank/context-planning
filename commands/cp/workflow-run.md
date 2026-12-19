@@ -79,7 +79,7 @@ tdd        -> superpowers/test-driven-development
 debug      -> superpowers/systematic-debugging
 verify     -> superpowers/verification-before-completion
 parallel   -> superpowers/dispatching-parallel-agents
-ui_design  -> superpowers/(none) → cp:fallback/ui-design
+ui_design  -> superpowers/(no mapping) → cp:fallback/ui-design
 ```
 
 A trailing `→ cp:fallback/<id>` means the role's skill is unavailable

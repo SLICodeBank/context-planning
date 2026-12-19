@@ -244,7 +244,7 @@ accepts either `invoked_skill: <requested>` or
 `invoked_skill: cp:fallback/<id>` as the attestation. With no match,
 the legacy manual-prompt → subagent-dispatch chain applies. Setting
 `cp.behavior.builtin_fallback_skills` to `false` restores v1.10
-behaviour; `inline_fallback_skills: true` appends the skill body to the
+skill resolution and wave output; `inline_fallback_skills: true` appends the skill body to the
 phase prompt.
 
 ## Pillar 2 — State layer
