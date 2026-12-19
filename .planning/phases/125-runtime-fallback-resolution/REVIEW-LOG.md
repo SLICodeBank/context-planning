@@ -36,3 +36,34 @@ The orchestrator (cp-execute-phase Step 4.5) appends a block per review:
 
 <!-- orchestrator appends below this marker; do not delete the marker -->
 <!-- REVIEW-LOG-ENTRIES-BELOW -->
+
+## 2026-12-19 16:40 — Plan 125-01 Tasks 2-4 — runtime code reviewer (code-review subagent)
+
+**Verdict:** needs-revision
+
+**Findings:**
+
+- Medium: with `workflow_provider: manual`, routing keys resolved to `cp:manual/<key>`, were judged available, and got no fallback. The wave still said `invoke skill: cp:manual/plan`.
+- Medium: the fallback catalog (9 SKILL.md files) and the provider probes were re-read for every phase. A 50-phase fan-out wave took about 14× longer, 1030 ms vs 72 ms.
+
+**Resolution:**
+
+- Any `cp:` routing result is now treated as unavailable, so it falls back with `requestedSkill: null`.
+- `resolvePhaseSkill` takes `opts.cache`, which `formatInstruction` shares across the wave. The catalog is loaded once and passed through the new `resolveFallbackSkill(..., { entries })`, and `_providerProbe` caches detection and the catalog.
+- Two regression tests added. Re-review approved: 112 ms vs 84 ms with fallback on vs off.
+
+---
+
+## 2026-12-19 16:55 — Plan 125-01 final — controller verification
+
+**Verdict:** approved
+
+**Findings:**
+
+- Full `npm test`: exit 0. The new integration test passes 16/16, and the existing resolver and format tests are unchanged and passing.
+
+**Resolution:**
+
+None needed.
+
+---

@@ -736,6 +736,9 @@ Plans:
 
 ### Phase 125: runtime-fallback-resolution
 
+Plans:
+- [x] 125-01: runtime availability rule, fallback triggers, harness-first wave format
+
 ### Phase 126: fallback-attestation-audit-doctor
 
 ### Phase 127: fallback-sync-docs-release
