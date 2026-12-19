@@ -107,7 +107,10 @@ pick up exactly where work left off without re-reading the whole repo.**
 | Parens-sigil opt-in fuzzy matching `(skill-name)` | Parens 100% YAML-safe at any position; sigil is a flag ("fuzzy allowed") not a glob pattern; in-place sigil scales naturally where whole-property `X_skill_fuzzy: true` doesn't | v1.10 P1 — `lib/provider.js` parser + role-filtered token-overlap matcher |
 | Verify gate is `kind: scaffold` (real CLI exec) | LLM-in-the-loop review can be fake-attested past; only objective CLI execution provides a real verification boundary | v1.10 P3/P4 — new `cp run-verify` + `verify` phase before `review` |
 | Sigil opt-in policy: strict-by-default, fuzzy-only-when-no-SP-match | When SP ships an exact-match skill, deterministic canonical invocation > fuzzy; reserve fuzzy for genuine catalog gaps (e.g., no `code-review` skill exists in SP) | v1.10 P5 docs + concrete `milestone.yaml`: `brainstorm_skill: brainstorming` strict, `review_skill: (code-review)` fuzzy |
+| Fallback skills are package-internal, not harness-installed | No duplicate skills when superpowers is installed; projects opt into overrides via `.planning/fallback-skills/` | v1.11 — `templates/fallback-skills/` + `lib/fallback-skills.js` |
+| Harness-first fallback: keep `invoke skill: <requested>` and add `fallback skill: cp:fallback/<id>` | cp's plugin-root detection is heuristic; the harness is authoritative about what it can load | v1.11 — wave format + attestation accepting either name |
+| Fallback lookup is exact id/alias only (no fuzzy, no role) | Substring token matching misfires on short tokens; roles are personas (v1.5) and absent at mark-complete | v1.11 — deterministic `resolveFallbackSkill` |
 
 ---
-*Last updated: 2026-06-02 — opened v1.10 Skill Routing & Verify Gate milestone (5 phases): per-skill availability check with parens-sigil opt-in fuzzy matching + new `cp run-verify` scaffold subcommand inserted before review phase. Fixes 2 real bugs from a downstream consumer's v4.7 retro; 3 retro items already fixed in v1.9 or were non-bugs.*
+*Last updated: 2026-12-19 — v1.11 Built-in Fallback Skills: 9 bundled cp-adapted fallback skills (superpowers-derived engineering skills + Impeccable/Vercel ui-design), harness-first wave format, per-phase attestation audit, `cp doctor` fallback hints, dev-only sync script.*
 

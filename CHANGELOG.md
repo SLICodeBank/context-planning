@@ -6,6 +6,90 @@ this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-19 — Built-in Fallback Skills
+
+cp workflows now keep full methodology when the configured workflow
+provider (by default superpowers), or one of its skills, isn't available.
+Before this release, waves fell back to a three-sentence inline prompt or to
+a non-loadable `invoke skill: cp:manual/<key>` directive.
+
+### Added
+
+- **Bundled fallback skill catalog** in `templates/fallback-skills/<id>/SKILL.md`:
+  - Adapted from obra/superpowers 5.1.0 (MIT): `brainstorming`,
+    `writing-plans`, `subagent-driven-development`, `test-driven-development`,
+    `code-review`, `systematic-debugging`, `verification-before-completion`,
+    and `dispatching-parallel-agents`.
+  - Synthesized from pbakaus/impeccable (Apache-2.0) and Vercel's Web Interface
+    Guidelines (MIT): `ui-design`.
+  - Each skill is a single self-contained file adapted to cp's `.planning/`
+    workflow: no skill chaining, supervised-run git and write-scope rules,
+    escalation when the user can't be asked, and the `cp(NN-MM):` commit
+    prefix.
+  - Upstream provenance is pinned per file (`upstream_sources` repo, path,
+    commit `ref`, license). License texts are in
+    `templates/fallback-skills/THIRD_PARTY_NOTICES.md`.
+- **Project overrides.** `.planning/fallback-skills/<id>/SKILL.md` shadows or
+  extends the bundled catalog. An override keeps the bundled skill's aliases.
+- **`lib/fallback-skills.js`** discovers, validates, and resolves fallback
+  skills by exact id, then exact alias. It never uses fuzzy or role-based
+  matching.
+- **Harness-first wave format.** When an external skill is unavailable, the
+  wave keeps `invoke skill: <requested>` (when it's a loadable name) and adds
+  `fallback skill: cp:fallback/<id>`, `fallback path: <SKILL.md>`, and a
+  `[resolution] fallback:` line. Attestation accepts either name.
+- **Switches** under `cp.behavior`:
+  - `builtin_fallback_skills` (default `true`; `false` restores v1.10
+    behavior).
+  - `inline_fallback_skills` (default `false`; `true` embeds the skill body for
+    harnesses that can't read files outside the workspace).
+- **Routing keys** `parallel` (→ `dispatching-parallel-agents`) and
+  `ui_design` (→ `ui-design` fallback), plus the `${config.provider.*}`
+  defaults `parallel_skill` and `ui_design_skill`.
+- **`cp doctor`** lists the `parallel` and `ui_design` roles and shows
+  `→ cp:fallback/<id>` per role (`fallbackSkill` in `--json`).
+- **`scripts/sync-fallback-skills.js`** (dev-only, not shipped, offline):
+  - `--check` validates the bundled catalog and the license notices.
+  - `--diff` shows the upstream changes since each pinned ref.
+
+### Changed
+
+- `resolvePhaseSkill` results gain `fallbackSkill`, `fallbackReason`, and
+  `requestedSkill` when a fallback applies, and there is a new source,
+  `fallback-skill`. Existing `name`/`source` values are unchanged.
+- One availability rule applies to every resolution path: a skill is
+  available when its provider is detected and either ships the skill or has
+  no probe-able catalog.
+- Run-state attestation records store `resolved_skill: cp:fallback/<id>` and
+  `requested_skill`.
+
+### Fixed
+
+- **`skill-resolved-but-not-loaded` false positives.** The audit compared every
+  phase (brainstorm, plan, …) against the project's execute skill. It now
+  checks each phase against its own resolved or requested skill. Legacy
+  records without `resolved_skill` keep the old check.
+- **Fan-out child attestations on Windows.** Attestations for child phases
+  (`child-plan::<item>`) were never written, because `:` is invalid in Windows
+  file names. Run-state file names are now URI-encoded.
+- **`workflow_provider: manual`.** It emitted non-loadable
+  `invoke skill: cp:manual/<key>` directives; those phases now get their
+  bundled fallback skill.
+
+### Tests
+
+- `test/unit-fallback-skills.js` (30): catalog loading, overrides, BOM and
+  frontmatter edge cases, resolution, validation, the bundled catalog's
+  completeness, and notices coverage.
+- `test/integration-fallback-skills-runtime.js` (16): every resolution path,
+  the switch off, wave format, inline and verbose modes, project overrides,
+  and the built-in workflows without a provider.
+- `test/unit-sync-fallback-skills.js` (4): `--check` pass and fail, and
+  `--diff` changed, unchanged, and no-checkout.
+- Extended: `integration-mark-complete-invoked-skill` (+3 sections),
+  `integration-audit-skill-resolved-but-not-loaded` (+7 fixtures), and
+  `dryrun-doctor` (+1 section).
+
 ## [1.10.1] - 2026-12-17 — Colon names, nested key-files, tick guard
 
 ### Fixed
