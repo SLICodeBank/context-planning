@@ -313,6 +313,33 @@ ok('catalog rejects duplicate aliases and aliases equal to another id', () => {
   assert.ok(/alias "code-review" is another skill's id/.test(errors), errors);
 });
 
+ok('bundled validation reports folders the loader drops', () => {
+  const f = fixture();
+  writeSkill(f.builtinDir, 'broken-yaml', 'name: [unclosed', '# broken\n');
+  writeSkill(f.builtinDir, 'unclosed', null, '---\nname: unclosed\n# no fence\n');
+  fs.mkdirSync(path.join(f.builtinDir, 'no-file'));
+  fs.mkdirSync(path.join(f.builtinDir, 'wrong-case'));
+  fs.writeFileSync(path.join(f.builtinDir, 'wrong-case', 'skill.md'), '# x\n');
+  fs.mkdirSync(path.join(f.builtinDir, 'Bad_Id'));
+  let errors;
+  const err = captureStderr(() => {
+    errors = fb.validateBundledCatalog({ builtinDir: f.builtinDir }).join('\n');
+  });
+  for (const name of ['broken-yaml', 'unclosed', 'no-file', 'wrong-case', 'Bad_Id']) {
+    assert.ok(errors.includes(name), `expected an error about ${name}:\n${errors}`);
+  }
+  assert.ok(!/writing-plans|code-review/.test(errors), `valid skills must not be reported:\n${errors}`);
+  assert.strictEqual(err, '', 'collected errors must not also be printed as warnings');
+});
+
+ok('project override name mismatch uses the folder id', () => {
+  const f = fixture();
+  writeSkill(f.projectSkills, 'code-review', 'name: other', '# team review\n');
+  let entry;
+  captureStderr(() => { entry = entryOf(f, 'code-review'); });
+  assert.strictEqual(entry.name, 'code-review');
+});
+
 // ---- summary ----
 console.log(`\nunit-fallback-skills: ${pass} passed, ${fail} failed\n`);
 if (fail > 0) process.exit(1);
