@@ -726,6 +726,9 @@ Plans:
 
 ### Phase 123: engineering-fallback-skills
 
+Plans:
+- [x] 123-01: eight cp-adapted engineering fallback skills + THIRD_PARTY_NOTICES + catalog checks
+
 ### Phase 124: ui-design-fallback-skill
 
 ### Phase 125: runtime-fallback-resolution

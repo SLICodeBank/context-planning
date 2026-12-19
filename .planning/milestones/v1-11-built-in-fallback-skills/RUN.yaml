@@ -3,8 +3,8 @@ slug: v1-11-built-in-fallback-skills
 status: in-progress
 binding: milestone
 started: 2026-12-19T17:09:54.864Z
-last_activity: 2026-12-19T19:25:37.416Z
-current_wave: 7
+last_activity: 2026-12-19T19:59:47.996Z
+current_wave: 9
 completed:
   - setup
   - brainstorm
@@ -13,6 +13,8 @@ completed:
   - propose-phases
   - child-plan::fallback-catalog-loader
   - child-execute::fallback-catalog-loader
+  - child-plan::engineering-fallback-skills
+  - child-execute::engineering-fallback-skills
 phaseNumByPhaseId:
   brainstorm: 119
   propose-project-updates: 120
