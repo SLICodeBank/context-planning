@@ -721,6 +721,9 @@ Plans:
 
 ### Phase 122: fallback-catalog-loader
 
+Plans:
+- [x] 122-01: lib/fallback-skills.js catalog loader, validator, and behavior switches — a6f870f
+
 ### Phase 123: engineering-fallback-skills
 
 ### Phase 124: ui-design-fallback-skill
