@@ -149,7 +149,7 @@ and inside `validateFallbackSkill`, after the `sources.forEach(...)` block (bund
 For each task:
 1. Read the listed upstream files.
 2. Write `templates/fallback-skills/<id>/SKILL.md` with the given frontmatter, applying the authoring rules and the per-skill content requirements below.
-3. Verify the skill: `node -e "const e=require('./lib/fallback-skills').validateBundledCatalog(); if(e.length){console.error(e.join('\n'));process.exit(1)}"` exits 0. Then `rg -n "superpowers:|TodoWrite|worktree" templates/fallback-skills/<id>/SKILL.md` finds nothing.
+3. Verify the skill: `node -e "const e=require('./lib/fallback-skills').validateBundledCatalog(); if(e.length){console.error(e.join('\n'));process.exit(1)}"` exits 0. Then confirm the body contains none of `superpowers:`, `TodoWrite`, `using-git-worktrees`, `git worktree add` (the same patterns as the Task 1 lint).
 4. Commit: `git add templates/fallback-skills/<id>/SKILL.md` and `git commit -m "feat(fallback-skills): add <id> fallback skill"`.
 
 #### Task 2: `brainstorming`
