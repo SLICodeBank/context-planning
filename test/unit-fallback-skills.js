@@ -349,6 +349,40 @@ ok('project override name mismatch uses the folder id', () => {
   assert.strictEqual(entry.name, 'code-review');
 });
 
+console.log('bundled catalog');
+
+const BUNDLED_ALIASES = {
+  'brainstorming': ['brainstorm', 'cp:manual/brainstorm'],
+  'writing-plans': ['plan', 'quick_design', 'cp:manual/plan'],
+  'subagent-driven-development': ['execute', 'execute_simple', 'executing-plans', 'cp:manual/execute', 'cp:manual/execute_simple'],
+  'test-driven-development': ['tdd', 'test', 'cp:manual/tdd'],
+  'code-review': ['review', 'requesting-code-review', 'receiving-code-review', 'receive_review', 'cp:manual/review', 'cp:manual/receive_review'],
+  'systematic-debugging': ['debug', 'cp:manual/debug'],
+  'verification-before-completion': ['verify', 'cp:manual/verify'],
+  'dispatching-parallel-agents': ['parallel', 'cp:manual/parallel'],
+};
+
+ok('bundled catalog is valid', () => {
+  assert.deepStrictEqual(fb.validateBundledCatalog(), []);
+});
+
+ok('bundled catalog ships every expected skill with its routing aliases', () => {
+  const byId = new Map(fb.listFallbackSkills(null).map((e) => [e.id, e]));
+  for (const [id, aliases] of Object.entries(BUNDLED_ALIASES)) {
+    const entry = byId.get(id);
+    assert.ok(entry, `missing bundled skill ${id}`);
+    for (const a of aliases) assert.ok(entry.aliases.includes(a), `${id} missing alias ${a}`);
+  }
+});
+
+ok('THIRD_PARTY_NOTICES covers every upstream repo', () => {
+  const notices = fs.readFileSync(path.join(fb.builtinSkillsDir(), 'THIRD_PARTY_NOTICES.md'), 'utf8');
+  const repos = new Set();
+  for (const e of fb.listFallbackSkills(null)) for (const s of e.upstreamSources) repos.add(s.repo);
+  assert.ok(repos.size > 0, 'no upstream repos recorded');
+  for (const repo of repos) assert.ok(notices.includes(repo), `notices missing ${repo}`);
+});
+
 // ---- summary ----
 console.log(`\nunit-fallback-skills: ${pass} passed, ${fail} failed\n`);
 if (fail > 0) process.exit(1);
