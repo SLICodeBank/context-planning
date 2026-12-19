@@ -285,6 +285,15 @@ ok('upstream sources need repo/path/ref/license and a SHA ref', () => {
   assert.ok(/license is required/.test(errors), errors);
 });
 
+ok('numeric ref reports that it must be quoted', () => {
+  const f = fixture();
+  writeSkill(f.builtinDir, 'numeric', validFm('numeric', ['numeric-alias']).replace(
+    'ref: f2cbfbefebbfef77321e4c9abc9e949826bea9d7', 'ref: 1234567'));
+  const errors = fb.validateFallbackSkill(entryOf(f, 'numeric'), { bundled: true }).join('\n');
+  assert.ok(/ref must be a quoted string/.test(errors), errors);
+  assert.ok(!/ref is required/.test(errors), errors);
+});
+
 ok('project skill only needs a non-empty body', () => {
   const f = fixture();
   writeSkill(f.projectSkills, 'notes', null, '# Notes\n');
