@@ -238,6 +238,14 @@ ok('a single string name is accepted', () => {
   assert.strictEqual(r.entry.id, 'writing-plans');
 });
 
+ok('a preloaded catalog is used instead of rescanning', () => {
+  const f = fixture();
+  const entries = fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir });
+  fs.rmSync(path.join(f.builtinDir, 'writing-plans'), { recursive: true, force: true });
+  const r = fb.resolveFallbackSkill(['plan'], f.projectDir, { builtinDir: f.builtinDir, entries });
+  assert.strictEqual(r.entry.id, 'writing-plans');
+});
+
 ok('unknown, empty, and path-like names do not resolve', () => {
   const f = fixture();
   const opts = { builtinDir: f.builtinDir };
