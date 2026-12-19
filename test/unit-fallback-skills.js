@@ -247,6 +247,63 @@ ok('unknown, empty, and path-like names do not resolve', () => {
   assert.strictEqual(fb.resolveFallbackSkill(['code-review/../writing-plans'], f.projectDir, opts), null);
 });
 
+console.log('validateFallbackSkill / validateFallbackCatalog');
+
+function entryOf(f, id) {
+  return fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir }).find((e) => e.id === id);
+}
+
+ok('valid bundled skill has no errors', () => {
+  const f = fixture();
+  assert.deepStrictEqual(fb.validateFallbackSkill(entryOf(f, 'writing-plans'), { bundled: true }), []);
+});
+
+ok('bundled skill reports each missing required field', () => {
+  const f = fixture();
+  writeSkill(f.builtinDir, 'bare', 'name: other', '# bare\n');
+  const errors = fb.validateFallbackSkill(entryOf(f, 'bare'), { bundled: true }).join('\n');
+  for (const field of ['name', 'description', 'aliases', 'last_synced', 'upstream_sources']) {
+    assert.ok(errors.includes(field), `expected an error about ${field}:\n${errors}`);
+  }
+});
+
+ok('upstream sources need repo/path/ref/license and a SHA ref', () => {
+  const f = fixture();
+  const fmText = [
+    'name: loose',
+    'description: "x"',
+    'aliases: [loose-alias]',
+    'last_synced: "2026-12-19"',
+    'upstream_sources:',
+    '  - repo: obra/superpowers',
+    '    path: skills/x/SKILL.md',
+    '    ref: main',
+  ].join('\n');
+  writeSkill(f.builtinDir, 'loose', fmText);
+  const errors = fb.validateFallbackSkill(entryOf(f, 'loose'), { bundled: true }).join('\n');
+  assert.ok(/ref must be a commit SHA/.test(errors), errors);
+  assert.ok(/license is required/.test(errors), errors);
+});
+
+ok('project skill only needs a non-empty body', () => {
+  const f = fixture();
+  writeSkill(f.projectSkills, 'notes', null, '# Notes\n');
+  writeSkill(f.projectSkills, 'blank', null, '   \n');
+  assert.deepStrictEqual(fb.validateFallbackSkill(entryOf(f, 'notes'), { bundled: false }), []);
+  const errors = fb.validateFallbackSkill(entryOf(f, 'blank'), { bundled: false }).join('\n');
+  assert.ok(/body is empty/.test(errors), errors);
+});
+
+ok('catalog rejects duplicate aliases and aliases equal to another id', () => {
+  const f = fixture();
+  writeSkill(f.builtinDir, 'alpha', validFm('alpha', ['shared', 'code-review']));
+  writeSkill(f.builtinDir, 'beta', validFm('beta', ['shared']));
+  const entries = fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir });
+  const errors = fb.validateFallbackCatalog(entries, { bundled: true }).join('\n');
+  assert.ok(/"shared" is also claimed by "alpha"/.test(errors), errors);
+  assert.ok(/alias "code-review" is another skill's id/.test(errors), errors);
+});
+
 // ---- summary ----
 console.log(`\nunit-fallback-skills: ${pass} passed, ${fail} failed\n`);
 if (fail > 0) process.exit(1);
