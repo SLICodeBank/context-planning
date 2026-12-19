@@ -220,6 +220,18 @@ ok('project alias beats builtin alias', () => {
   assert.strictEqual(r.entry.origin, 'project');
 });
 
+ok('body-only project override keeps the builtin aliases', () => {
+  const f = fixture();
+  writeSkill(f.projectSkills, 'writing-plans', null, '# team plan\n');
+  const opts = { builtinDir: f.builtinDir };
+  for (const name of ['cp:manual/plan', 'plan']) {
+    const r = fb.resolveFallbackSkill([name], f.projectDir, opts);
+    assert.ok(r, `${name} should resolve`);
+    assert.strictEqual(r.entry.origin, 'project');
+    assert.ok(/team plan/.test(r.entry.body));
+  }
+});
+
 ok('a single string name is accepted', () => {
   const f = fixture();
   const r = fb.resolveFallbackSkill('plan', f.projectDir, { builtinDir: f.builtinDir });
