@@ -741,6 +741,9 @@ Plans:
 
 ### Phase 126: fallback-attestation-audit-doctor
 
+Plans:
+- [x] 126-01: run-state encoding + fallback attestation persistence, per-phase audit, cp doctor fallback hints
+
 ### Phase 127: fallback-sync-docs-release
 ## Progress
 
