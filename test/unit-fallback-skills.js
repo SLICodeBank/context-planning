@@ -145,6 +145,40 @@ ok('missing catalog directories yield an empty list', () => {
   assert.deepStrictEqual(list, []);
 });
 
+ok('BOM-prefixed SKILL.md keeps its frontmatter', () => {
+  const f = fixture();
+  const dir = path.join(f.projectSkills, 'bom-skill');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'SKILL.md'), '\uFEFF---\nname: bom-skill\naliases: [bom]\n---\n# BOM\n');
+  const entry = fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir }).find((e) => e.id === 'bom-skill');
+  assert.deepStrictEqual(entry.aliases, ['bom']);
+  assert.ok(!/---/.test(entry.body), 'body must not include frontmatter');
+});
+
+ok('unclosed frontmatter fence is malformed; builtin stays', () => {
+  const f = fixture();
+  writeSkill(f.projectSkills, 'writing-plans', null, '---\nname: writing-plans\naliases: [plan]\n# no closing fence\n');
+  let list;
+  const err = captureStderr(() => {
+    list = fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir });
+  });
+  assert.ok(/unclosed frontmatter fence/.test(err), `expected unclosed warning, got: ${err}`);
+  assert.strictEqual(list.find((e) => e.id === 'writing-plans').origin, 'builtin');
+});
+
+ok('wrong-case skill file is skipped with a warning', () => {
+  const f = fixture();
+  const dir = path.join(f.projectSkills, 'lower-case');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'skill.md'), '# lower\n');
+  let list;
+  const err = captureStderr(() => {
+    list = fb.listFallbackSkills(f.projectDir, { builtinDir: f.builtinDir });
+  });
+  assert.ok(!list.some((e) => e.id === 'lower-case'));
+  assert.ok(/rename the skill file to SKILL\.md/.test(err), err);
+});
+
 // ---- summary ----
 console.log(`\nunit-fallback-skills: ${pass} passed, ${fail} failed\n`);
 if (fail > 0) process.exit(1);
