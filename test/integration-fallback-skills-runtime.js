@@ -200,6 +200,26 @@ ok('builtin_fallback_skills: false keeps v1.10 behavior', () => noProvider(() =>
   assert.ok(!/fallback skill|cp:fallback|fallback path/.test(out), out);
 }));
 
+ok('unmapped routing key that the active catalog ships is not hidden', () => {
+  const dir = makeProject();
+  const cfgPath = path.join(dir, '.planning', 'config.json');
+  const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+  cfg.cp.workflow_provider = 'myprov';
+  cfg.cp.providers = cfg.cp.providers || {};
+  cfg.cp.providers.myprov = { plugin_shape: { dir_name: 'myprov', required_subdirs: [] }, detect: { any_of: [] }, skills: {} };
+  fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
+  withHost(['myprov'], { myprov: ['debug'] }, () => {
+    const r = resolve(dir, 'debug');
+    assert.strictEqual(r.name, 'debug');
+    assert.strictEqual(r.fallbackSkill, undefined);
+  });
+  withHost(['myprov'], { myprov: [] }, () => {
+    const r = resolve(dir, 'debug');
+    assert.strictEqual(r.fallbackSkill.id, 'systematic-debugging');
+    assert.strictEqual(r.requestedSkill, 'debug', 'unprobeable catalog: still try the real skill first');
+  });
+});
+
 console.log('wave format');
 
 ok('harness-first block lists the requested skill and the fallback', () => noProvider(() => {

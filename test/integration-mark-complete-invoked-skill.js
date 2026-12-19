@@ -249,6 +249,7 @@ section('Test 12: fallback for a loadable skill also records the requested skill
   const data = JSON.parse(fs.readFileSync(path.join(dir, '.planning', '.run-state', slug, `${phaseId}.json`), 'utf8'));
   ok('resolved_skill is cp:fallback/ui-design', data.resolved_skill === 'cp:fallback/ui-design', `got: ${JSON.stringify(data)}`);
   ok('requested_skill is ui-design', data.requested_skill === 'ui-design', `got: ${JSON.stringify(data)}`);
+  ok('record marked as v1.11 attestation', data.attestation_version === 2, `got: ${JSON.stringify(data)}`);
 }
 
 // ---- summary ----

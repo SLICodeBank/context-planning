@@ -230,7 +230,7 @@ function findingsFor(executeSkill, records) {
 section('Fixture 8: fallback attested as resolved → no finding (even without the execute gate)');
 {
   const f = findingsFor('custom-skill-not-in-list', [
-    ['ui.json', { invoked_skill: 'cp:fallback/ui-design', resolved_skill: 'cp:fallback/ui-design' }],
+    ['ui.json', { invoked_skill: 'cp:fallback/ui-design', resolved_skill: 'cp:fallback/ui-design', attestation_version: 2 }],
   ]);
   ok('no findings', f.length === 0, JSON.stringify(f));
 }
@@ -238,7 +238,7 @@ section('Fixture 8: fallback attested as resolved → no finding (even without t
 section('Fixture 9: requested skill attested instead of its fallback → no finding');
 {
   const f = findingsFor('custom-skill-not-in-list', [
-    ['plan.json', { invoked_skill: 'writing-plans', resolved_skill: 'cp:fallback/writing-plans', requested_skill: 'writing-plans' }],
+    ['plan.json', { invoked_skill: 'writing-plans', resolved_skill: 'cp:fallback/writing-plans', requested_skill: 'writing-plans', attestation_version: 2 }],
   ]);
   ok('no findings', f.length === 0, JSON.stringify(f));
 }
@@ -254,7 +254,7 @@ section('Fixture 10: phase skill differs from the execute skill → no false pos
 section('Fixture 11: per-phase mismatch → MEDIUM naming the accepted skills');
 {
   const f = findingsFor('custom-skill-not-in-list', [
-    ['plan.json', { invoked_skill: 'brainstorming', resolved_skill: 'writing-plans' }],
+    ['plan.json', { invoked_skill: 'brainstorming', resolved_skill: 'writing-plans', attestation_version: 2 }],
   ]);
   ok('one finding', f.length === 1, JSON.stringify(f));
   ok('MEDIUM', f[0] && f[0].severity === 'MEDIUM');
@@ -264,7 +264,7 @@ section('Fixture 11: per-phase mismatch → MEDIUM naming the accepted skills');
 section('Fixture 12: inline execution despite a bundled fallback → LOW naming the fallback');
 {
   const f = findingsFor('custom-skill-not-in-list', [
-    ['review.json', { invoked_skill: '(inline-fallback)', resolved_skill: 'cp:fallback/code-review' }],
+    ['review.json', { invoked_skill: '(inline-fallback)', resolved_skill: 'cp:fallback/code-review', attestation_version: 2 }],
   ]);
   ok('one finding', f.length === 1, JSON.stringify(f));
   ok('LOW', f[0] && f[0].severity === 'LOW');
@@ -274,7 +274,7 @@ section('Fixture 12: inline execution despite a bundled fallback → LOW naming 
 section('Fixture 13: per-phase record with no attestation → MEDIUM');
 {
   const f = findingsFor('custom-skill-not-in-list', [
-    ['plan.json', { invoked_skill: '<unrecorded>', resolved_skill: 'writing-plans' }],
+    ['plan.json', { invoked_skill: '<unrecorded>', resolved_skill: 'writing-plans', attestation_version: 2 }],
   ]);
   ok('one MEDIUM finding', f.length === 1 && f[0].severity === 'MEDIUM', JSON.stringify(f));
 }
@@ -282,9 +282,27 @@ section('Fixture 13: per-phase record with no attestation → MEDIUM');
 section('Fixture 14: encoded fan-out file name is reported by its phase id');
 {
   const f = findingsFor('custom-skill-not-in-list', [
-    ['child-plan%3A%3Aitem-1.json', { invoked_skill: 'brainstorming', resolved_skill: 'writing-plans' }],
+    ['child-plan%3A%3Aitem-1.json', { invoked_skill: 'brainstorming', resolved_skill: 'writing-plans', attestation_version: 2 }],
   ]);
   ok('decoded phase id in message', f[0] && /Phase "child-plan::item-1"/.test(f[0].message), JSON.stringify(f));
+}
+
+section('Fixture 15: pre-v1.11 records in a project without a reviewer-bearing execute skill stay unaudited');
+{
+  const f = findingsFor('cp:manual/execute', [
+    ['plan.json', { invoked_skill: '<unrecorded>', resolved_skill: 'writing-plans' }],
+    ['execute.json', { invoked_skill: '(inline-fallback)', resolved_skill: 'subagent-driven-development' }],
+  ]);
+  ok('no findings (v1.10 parity)', f.length === 0, JSON.stringify(f));
+}
+
+section('Fixture 16: cp:manual placeholder records are never audited');
+{
+  const f = findingsFor('superpowers/subagent-driven-development', [
+    ['plan.json', { invoked_skill: '<unrecorded>', resolved_skill: 'cp:manual/plan', attestation_version: 2 }],
+    ['execute.json', { invoked_skill: '(inline-fallback)', resolved_skill: 'cp:manual/execute' }],
+  ]);
+  ok('no findings', f.length === 0, JSON.stringify(f));
 }
 
 // ---- summary ----
