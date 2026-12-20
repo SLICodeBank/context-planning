@@ -693,7 +693,8 @@ Plans:
 ### Phase 110: bug-f-skill-attestation
 
 </details>
-### 🚧 v1.10 Skill Routing & Verify Gate (In Progress)
+<details>
+<summary>✅ v1.10 Skill Routing & Verify Gate (Phases 111-118) — SHIPPED 2026-12-20</summary>
 
 ### Phase 111: brainstorm
 
@@ -711,6 +712,7 @@ Plans:
 
 ### Phase 118: docs-changelog-release
 
+</details>
 ### 🚧 v1.11 Built-in Fallback Skills (In Progress)
 
 ### Phase 119: brainstorm

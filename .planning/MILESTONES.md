@@ -959,3 +959,17 @@
 - Phase 108: bug-d-doctor-fix-dual-plan — see `.planning/phases/108-bug-d-doctor-fix-dual-plan/`
 - Phase 109: bug-e-audit-sham-review-log — see `.planning/phases/109-bug-e-audit-sham-review-log/`
 - Phase 110: bug-f-skill-attestation — see `.planning/phases/110-bug-f-skill-attestation/`
+
+## v1.10 Skill Routing & Verify Gate  — shipped 2026-12-20
+
+**Phases:** 111-118    **Plans:** 0    **Duration:** —
+
+**Phase summaries:**
+- Phase 111: brainstorm — see `.planning/phases/111-brainstorm/`
+- Phase 112: propose-project-updates — see `.planning/phases/112-propose-project-updates/`
+- Phase 113: review — see `.planning/phases/113-review/`
+- Phase 114: provider-skill-availability-and-sigil — see `.planning/phases/114-provider-skill-availability-and-sigil/`
+- Phase 115: runtime-resolution-chain-and-diagnostic — see `.planning/phases/115-runtime-resolution-chain-and-diagnostic/`
+- Phase 116: cp-run-verify-subcommand — see `.planning/phases/116-cp-run-verify-subcommand/`
+- Phase 117: milestone-yaml-verify-phase-and-integration-tests — see `.planning/phases/117-milestone-yaml-verify-phase-and-integrat/`
+- Phase 118: docs-changelog-release — see `.planning/phases/118-docs-changelog-release/`
