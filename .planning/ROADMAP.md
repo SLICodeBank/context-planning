@@ -671,9 +671,8 @@ Plans:
 
 </details>
 
-### 🚧 v1.9 Framework Bug Fixes from v1.8.1 Retro (In Progress)
-
-
+<details>
+<summary>✅ v1.9 Framework Bug Fixes from v1.8.1 Retro (Phases 102-110) — SHIPPED 2026-12-20</summary>
 
 ### Phase 102: brainstorm
 
@@ -693,6 +692,7 @@ Plans:
 
 ### Phase 110: bug-f-skill-attestation
 
+</details>
 ### 🚧 v1.10 Skill Routing & Verify Gate (In Progress)
 
 ### Phase 111: brainstorm

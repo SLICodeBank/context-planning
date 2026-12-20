@@ -16,11 +16,11 @@ See: .planning/PROJECT.md (updated 2026-05-25)
 
 ## Current Position
 
-Phase: 110 (v1.9 Framework Bug Fixes from v1.8.1 Retro)
+Phase: 118 (v1.10 Skill Routing & Verify Gate)
 Plan: -
 Status: Phase complete
-Current focus: bug-f-skill-attestation
-Last activity: capture inbox item #7
+Current focus: docs-changelog-release
+Last activity: capture inbox item #10
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -81,6 +81,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-06-01
-Stopped at: shipped Milestone workflow end-to-end + quick attach
+Last session: 2026-12-20
+Stopped at: shipped v1.9 Framework Bug Fixes from v1.8.1 Retro
 Resume file: None

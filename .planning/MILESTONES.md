@@ -944,3 +944,18 @@
 - Phase 99: project-registry-and-list ☑ 7746d36 — see `.planning/phases/99-project-registry-and-list-7746d36/`
 - Phase 100: cp-quick-attach-by-name ☑ 5102800 — see `.planning/phases/100-cp-quick-attach-by-name-5102800/`
 - Phase 101: docs-and-v1.8-release — see `.planning/phases/101-docs-and-v1-8-release/`
+
+## v1.9 Framework Bug Fixes from v1.8.1 Retro  — shipped 2026-12-20
+
+**Phases:** 102-110    **Plans:** 0    **Duration:** —
+
+**Phase summaries:**
+- Phase 102: brainstorm — see `.planning/phases/102-brainstorm/`
+- Phase 103: propose-project-updates — see `.planning/phases/103-propose-project-updates/`
+- Phase 104: review — see `.planning/phases/104-review/`
+- Phase 105: bug-a-roadmap-scanner — see `.planning/phases/105-bug-a-roadmap-scanner/`
+- Phase 106: bug-b-write-summary-frontmatter — see `.planning/phases/106-bug-b-write-summary-frontmatter/`
+- Phase 107: bug-c-complete-milestone-banner — see `.planning/phases/107-bug-c-complete-milestone-banner/`
+- Phase 108: bug-d-doctor-fix-dual-plan — see `.planning/phases/108-bug-d-doctor-fix-dual-plan/`
+- Phase 109: bug-e-audit-sham-review-log — see `.planning/phases/109-bug-e-audit-sham-review-log/`
+- Phase 110: bug-f-skill-attestation — see `.planning/phases/110-bug-f-skill-attestation/`
