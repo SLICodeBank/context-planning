@@ -1,7 +1,7 @@
 <!-- cp:current-focus -->
-- **Current milestone:** v1-11-built-in-fallback-skills
-- **Slug:** v1-11-built-in-fallback-skills
-- **Status:** in-progress
+- **Current milestone:** (none)
+- **Slug:** -
+- **Status:** idle
 - **Updated:** 2026-12-19
 <!-- cp:current-focus -->
 

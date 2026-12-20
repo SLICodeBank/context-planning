@@ -945,7 +945,7 @@
 - Phase 100: cp-quick-attach-by-name ☑ 5102800 — see `.planning/phases/100-cp-quick-attach-by-name-5102800/`
 - Phase 101: docs-and-v1.8-release — see `.planning/phases/101-docs-and-v1-8-release/`
 
-## v1.9 Framework Bug Fixes from v1.8.1 Retro  — shipped 2026-12-20
+## v1.9 Framework Bug Fixes from v1.8.1 Retro  — shipped 2026-06-01
 
 **Phases:** 102-110    **Plans:** 0    **Duration:** —
 
@@ -960,7 +960,7 @@
 - Phase 109: bug-e-audit-sham-review-log — see `.planning/phases/109-bug-e-audit-sham-review-log/`
 - Phase 110: bug-f-skill-attestation — see `.planning/phases/110-bug-f-skill-attestation/`
 
-## v1.10 Skill Routing & Verify Gate  — shipped 2026-12-20
+## v1.10 Skill Routing & Verify Gate  — shipped 2026-06-02
 
 **Phases:** 111-118    **Plans:** 0    **Duration:** —
 
@@ -974,7 +974,7 @@
 - Phase 117: milestone-yaml-verify-phase-and-integration-tests — see `.planning/phases/117-milestone-yaml-verify-phase-and-integrat/`
 - Phase 118: docs-changelog-release — see `.planning/phases/118-docs-changelog-release/`
 
-## v1.11 Built-in Fallback Skills  — shipped 2026-12-20
+## v1.11 Built-in Fallback Skills  — shipped 2026-12-19
 
 **Phases:** 119-127    **Plans:** 0    **Duration:** —
 

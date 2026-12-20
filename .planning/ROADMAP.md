@@ -672,7 +672,7 @@ Plans:
 </details>
 
 <details>
-<summary>✅ v1.9 Framework Bug Fixes from v1.8.1 Retro (Phases 102-110) — SHIPPED 2026-12-20</summary>
+<summary>✅ v1.9 Framework Bug Fixes from v1.8.1 Retro (Phases 102-110) — SHIPPED 2026-06-01</summary>
 
 ### Phase 102: brainstorm
 
@@ -694,7 +694,7 @@ Plans:
 
 </details>
 <details>
-<summary>✅ v1.10 Skill Routing & Verify Gate (Phases 111-118) — SHIPPED 2026-12-20</summary>
+<summary>✅ v1.10 Skill Routing & Verify Gate (Phases 111-118) — SHIPPED 2026-06-02</summary>
 
 ### Phase 111: brainstorm
 
@@ -714,7 +714,7 @@ Plans:
 
 </details>
 <details>
-<summary>✅ v1.11 Built-in Fallback Skills (Phases 119-127) — SHIPPED 2026-12-20</summary>
+<summary>✅ v1.11 Built-in Fallback Skills (Phases 119-127) — SHIPPED 2026-12-19</summary>
 
 ### Phase 119: brainstorm
 
