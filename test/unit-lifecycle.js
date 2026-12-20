@@ -893,6 +893,26 @@ section('completeMilestone: MILESTONE-CONTEXT.md without owner marker keeps lega
   ok('MILESTONE-CONTEXT.md deleted', !fs.existsSync(ctxPath));
 }
 
+section('completeMilestone: 60-char slug cut with a trailing dash still matches its owner');
+{
+  const longName = 'v2.0 Supervisor dispatch contract and registry aware routin quick tasks';
+  const dirSlug = paths.milestoneSlug(longName);
+  ok('fixture slug is cut at 60 chars with a trailing dash', dirSlug.length === 60 && dirSlug.endsWith('-'), dirSlug);
+  const headers = { slug: `> Slug: \`${dirSlug}\``, heading: `# Milestone Context: ${longName}` };
+  for (const [form, header] of Object.entries(headers)) {
+    const root = completedProject(`ctx-long-${form}`, `${header}\n\nQ: long ${form}?\n`);
+    const roadmapPath = path.join(root, '.planning', 'ROADMAP.md');
+    fs.writeFileSync(roadmapPath, fs.readFileSync(roadmapPath, 'utf8').replace('v0.1 Hi', longName));
+    const ctxPath = path.join(root, '.planning', 'MILESTONE-CONTEXT.md');
+    const designPath = paths.milestoneDesignFile(longName, root);
+    const r = lifecycle.completeMilestone(root, { name: longName, noCommit: true, noAudit: true });
+    ok(`${form}: complete ok`, r.ok === true && r.milestone === longName);
+    ok(`${form}: promoted into the milestone DESIGN.md`,
+      fs.existsSync(designPath) && fs.readFileSync(designPath, 'utf8').includes(`Q: long ${form}?`));
+    ok(`${form}: MILESTONE-CONTEXT.md deleted`, !fs.existsSync(ctxPath));
+  }
+}
+
 // ---------- commit integration ----------
 
 section('completeMilestone w/ git commit');
