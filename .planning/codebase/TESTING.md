@@ -5,10 +5,11 @@ Canonical rules for `cp` tests as of v0.4.3.
 ## Test framework & runner
 - Use plain Node scripts only: no Jest, Mocha, Vitest, or other test runner.
 - Each test file tracks `passed` and `failed` counters and ends with `process.exit(1)` if any assertion fails.
-- `npm test` is the only all-suite command; individual files run with `node test/<file>.js`.
+- `npm test` runs every top-level `test/*.js` in parallel through `scripts/run-tests.js` (`npm test -- <filter>`, `--jobs N`, `npm run test:serial`). Individual files still run with `node test/<file>.js`.
+- Files run concurrently, so each one must be self-contained: its own temp dirs and no shared state with other files.
 
 ## Test file layout
-- Keep all tests in `test/` with no subdirectories.
+- Keep test files at the top level of `test/`. Shared helpers go in `test/helpers/` and data in `test/fixtures/`; the runner does not execute subdirectories.
 - Use these names:
   - `unit-<topic>.js` for library/unit coverage.
   - `dryrun-<topic>.js` for CLI dry-run coverage.
@@ -40,16 +41,19 @@ if (failed > 0) process.exit(1);
 ## What is covered vs not
 - Coverage is currently 737 assertions across 14 suites as of v0.4.3.
 - The suite set is intentionally hand-authored; there is no coverage tool (`istanbul`, `nyc`) in use.
-- The current `npm test` chain is the source of truth for suite order and scope.
+- Every top-level `test/*.js` is part of the suite; there is no hand-maintained list or order.
 
 ## How to run
 ```bash
 # all tests
 npm test
 
+# files whose name contains a filter
+npm test -- audit lifecycle
+
+# one at a time (debugging)
+npm run test:serial
+
 # single file
 node test/<file>.js
 ```
-
-`npm test` runs these suites in order:
-`roundtrip-gsd.js`, `dryrun-progress.js`, `dryrun-complete-milestone.js`, `dryrun-gsd-import.js`, `dryrun-resume.js`, `unit-libs.js`, `unit-lifecycle.js`, `unit-codebase.js`, `unit-atomic.js`, `unit-gitcommit.js`, `unit-v034.js`, `unit-inbox.js`, `unit-statusline.js`, `unit-installers.js`, `unit-worktree.js`.
