@@ -55,16 +55,19 @@ to the user that you're going to refine the design through questions before
 writing any code, then run the skill's workflow with `$ARGUMENTS` (the
 project description) as seed.
 
-If the provider is `manual` (no real skill available), inline a minimal
-brainstorm:
-
-> Ask the user, one question at a time, until you have enough to fill the
-> PROJECT.md sections (What This Is, Core Value, Active Requirements, Out of
-> Scope, Constraints). Always confirm before writing.
+If the provider is `manual` or the brainstorm skill is unavailable,
+`cp doctor` shows `→ cp:fallback/brainstorming` for the `brainstorm` role.
+Follow that bundled fallback skill (`cp:fallback/<id>`) instead of
+improvising inline steps: read the `fallback path` from the wave
+instruction, or `templates/fallback-skills/brainstorming/SKILL.md` in the
+cp package (for a global install, under `$(npm root -g)/context-planning/`;
+`.planning/fallback-skills/brainstorming/SKILL.md` overrides it), and use it
+to fill the PROJECT.md sections (What This Is, Core Value, Active
+Requirements, Out of Scope, Constraints). Always confirm before writing.
 
 ## Step 4 — Write PROJECT.md
 
-When the brainstorming skill returns the design (or the manual flow gathers
+When the brainstorming skill returns the design (or the fallback skill gathers
 enough info), populate `.planning/PROJECT.md`:
 
 - **What This Is** — 2-3 sentences in the user's words

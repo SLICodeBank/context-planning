@@ -111,7 +111,8 @@
           "worktree": "using-git-worktrees",
           "tdd": "test-driven-development",
           "debug": "systematic-debugging",
-          "verify": "verification-before-completion"
+          "verify": "verification-before-completion",
+          "parallel": "dispatching-parallel-agents"
         }
       },
       "echo-provider": {
@@ -129,11 +130,13 @@
           "worktree": "echo",
           "tdd": "echo",
           "debug": "echo",
-          "verify": "echo"
+          "verify": "echo",
+          "parallel": "echo",
+          "ui_design": "echo"
         }
       },
       "manual": {
-        "description": "Inline fallback. cp emits step-by-step instructions instead of delegating to an external skill. Use this when no other workflow provider is installed.",
+        "description": "Built-in fallback. Roles resolve to cp:manual/<key> placeholders that cp maps to its bundled fallback skills (templates/fallback-skills/); the inline prompts below are the last resort. Use this when no other workflow provider is installed.",
         "detect": { "always": true },
         "skills": {
           "brainstorm": "cp:manual/brainstorm",
@@ -146,7 +149,9 @@
           "worktree": "cp:manual/worktree",
           "tdd": "cp:manual/tdd",
           "debug": "cp:manual/debug",
-          "verify": "cp:manual/verify"
+          "verify": "cp:manual/verify",
+          "parallel": "cp:manual/parallel",
+          "ui_design": "cp:manual/ui_design"
         },
         "prompts": {
           "brainstorm": "You are running the cp MANUAL brainstorm fallback. Have a back-and-forth conversation with the user to refine the idea: (1) ask ONE clarifying question at a time about goals, constraints, users, success criteria; (2) reflect what you heard before each next question; (3) when the picture feels concrete, write the result to the file the calling cp command nominated (typically .planning/MILESTONE-CONTEXT.md or .planning/PROJECT.md). Do not start coding. Do not edit ROADMAP.md or STATE.md — the cp command owns those.",
@@ -167,7 +172,9 @@
       "fall_back_to_manual_if_provider_missing": true,
       "auto_update_state_after_phase": true,
       "auto_tick_roadmap_after_phase": true,
-      "gsd_compat_mode": true
+      "gsd_compat_mode": true,
+      "builtin_fallback_skills": true,
+      "inline_fallback_skills": false
     }
   }
 }

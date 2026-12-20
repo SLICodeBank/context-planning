@@ -218,6 +218,37 @@ section('lib/milestone: promoteMilestoneContext');
   ok('action = appended', r2 && r2.action === 'appended');
   ok('appended preserves Status section', r2.after.includes('## Status') && r2.after.includes('Accepted'));
   ok('appended adds Brainstorm transcript', r2.after.includes('## Brainstorm transcript'));
+
+  const ctxPath = path.join(root, '.planning', 'MILESTONE-CONTEXT.md');
+  fs.writeFileSync(ctxPath, '> Slug: `v2-other`\n\nOther brainstorm.\n');
+  const r3 = milestoneLib.promoteMilestoneContext(root, milestoneName);
+  ok('context owned by another milestone -> skipped',
+    r3 && r3.skipped === true && r3.contextPath === ctxPath
+      && r3.reason === 'MILESTONE-CONTEXT.md belongs to v2-other' && r3.after === undefined,
+    JSON.stringify(r3 && { skipped: r3.skipped, reason: r3.reason }));
+}
+
+section('lib/milestone: milestoneContextOwner');
+{
+  const milestoneLib = require('../lib/milestone');
+  const owner = (body) => (typeof milestoneLib.milestoneContextOwner === 'function'
+    ? milestoneLib.milestoneContextOwner(body) : undefined);
+  ok('blockquote Slug line (CRLF)',
+    owner('# MILESTONE-CONTEXT\r\n\r\n> Active milestone: **v1.11 Built-in Fallback Skills**\r\n> Slug: `v1-11-built-in-fallback-skills`\r\n')
+      === 'v1-11-built-in-fallback-skills');
+  ok('bold Slug line',
+    owner('# Context\n\n**Slug:** `milestone-workflow-end-to-end-quick-attach`\n')
+      === 'milestone-workflow-end-to-end-quick-attach');
+  ok('Slug line without backticks', owner('Slug: v0-2-next\n') === 'v0-2-next');
+  ok('Milestone Context heading -> milestoneSlug(name)',
+    owner('# Milestone Context: v0.1 MVP\n\n## Goals\n') === 'v0-1-mvp');
+  ok('Slug line wins over heading',
+    owner('# Milestone Context: v0.1 MVP\n\n> Slug: `v0-1-other`\n') === 'v0-1-other');
+  const template = fs.readFileSync(path.join(__dirname, '..', 'templates', 'MILESTONE-CONTEXT.md'), 'utf8');
+  ok('unfilled template placeholder -> null', owner(template) === null);
+  ok('no marker -> null', owner('# Brainstorm\n\nQ: what?\n') === null);
+  ok('marker below the header block ignored',
+    owner(`# Notes\n${'line\n'.repeat(30)}Slug: late\n`) === null);
 }
 
 section('lib/milestone: writeSummary validates key-decisions');

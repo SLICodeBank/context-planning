@@ -92,6 +92,37 @@ section('mark-validated is idempotent for non-matches');
   ok('skipped=1', r.skipped.length === 1);
 }
 
+section('mark-validated writes exactly one ✓');
+{
+  const readLines = (d) => fs.readFileSync(path.join(d, '.planning', 'PROJECT.md'), 'utf8').split(/\r?\n/);
+
+  const dirA = mkProject();
+  pu.applyUpdates(dirA, {version: 1, ops: [{op: 'mark-validated', match: 'New feature X', version: 'v1.3'}]});
+  const a = readLines(dirA).find(l => l.indexOf('New feature X') !== -1);
+  ok('bold bullet gets a single ✓', a === '- ✓ **New feature X**: foo bar baz — v1.3', JSON.stringify(a));
+
+  const dirB = mkProject();
+  fs.writeFileSync(path.join(dirB, '.planning', 'PROJECT.md'), [
+    '# proj', '', '## Requirements', '',
+    '### Validated',
+    '- ✓ Item A — v1.0',
+    '',
+    '### Active',
+    '- plain item — v1.2',
+    '- ✓ ticked item — v1.2',
+    '',
+  ].join('\n'));
+  pu.applyUpdates(dirB, {version: 1, ops: [
+    {op: 'mark-validated', match: 'plain item', version: 'v1.3'},
+    {op: 'mark-validated', match: 'ticked item', version: 'v1.3'},
+  ]});
+  const linesB = readLines(dirB);
+  const b = linesB.find(l => l.indexOf('plain item') !== -1);
+  ok('plain bullet gets a single ✓', b === '- ✓ plain item — v1.3', JSON.stringify(b));
+  const c = linesB.find(l => l.indexOf('ticked item') !== -1);
+  ok('already-ticked bullet keeps a single ✓', c === '- ✓ ticked item — v1.3', JSON.stringify(c));
+}
+
 // ---------- apply: add-active ----------
 
 section('add-active appends a new bullet to Active');

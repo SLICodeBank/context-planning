@@ -4,7 +4,8 @@
 > Define repeatable phase DAGs in YAML, run them with `cp run`, keep all the
 > long-lived state on disk where every agent (and every human) can read it.
 > Harness-agnostic. Provider-pluggable. Self-contained — works with zero
-> external dependencies via the built-in `manual` fallback.
+> external dependencies via the built-in `manual` fallback and its bundled
+> fallback skills.
 
 [![npm](https://img.shields.io/npm/v/context-planning.svg)](https://www.npmjs.com/package/context-planning)
 [![tests](https://img.shields.io/badge/tests-87%20files-brightgreen.svg)](#testing)
@@ -48,7 +49,9 @@ As of **v1.x**, the workflow engine is first-class. You can:
 - Fan out a single phase into N parallel children (waves).
 - Run any workflow with **zero external provider** via the built-in
   `manual` skill set — every role resolves to a `cp:manual/<name>`
-  inline prompt.
+  placeholder that cp serves from its
+  [bundled fallback skills](#built-in-fallback-skills) (full
+  `SKILL.md` playbooks; short inline prompts only as a last resort).
 
 cp still inherits its file shape from
 [get-shit-done (GSD)](https://github.com/gsd-build/get-shit-done) and
@@ -272,7 +275,8 @@ describes a piece of work as a DAG of phases. Each phase declares:
 
 - **who** does the work (`role:` — a persona like `planner`, `reviewer`)
 - **how** they do it (`skill:` — a routing key the active provider
-  resolves to a real skill; falls back to `cp:manual/<role>`)
+  resolves to a real skill; when that skill isn't available, cp points
+  the agent at a bundled `cp:fallback/<id>` skill)
 - **what** to do (`prompt:` — the instructions handed to that skill)
 - **what comes first** (`depends_on:` / `after:` — wave scheduling)
 
@@ -473,19 +477,143 @@ cp ships three providers out of the box:
 | ------------- | ------------------------------ | ------------------------------------------------- |
 | `superpowers` | `writing-plans` (Superpowers)  | You have Jesse Vincent's Superpowers installed.   |
 | `echo-provider` | `echo` (no-op)                | Schema testing / dry runs.                        |
-| `manual`      | `cp:manual/plan` (inline prompt) | **Default fallback.** Zero external dependencies. |
+| `manual`      | `cp:manual/plan` → bundled `cp:fallback/writing-plans` | **Default fallback.** Zero external dependencies. |
 
-The `manual` provider is the key. Every role has a built-in inline
-prompt (see `templates/config.json:cp.providers.manual.prompts`), so
-**cp runs without any external workflow provider**. Install Superpowers
-to upgrade those prompts to full skills; otherwise the inline
-fallbacks do the job.
+The `manual` provider is the key. Every role maps to a
+`cp:manual/<key>` placeholder, and cp resolves those placeholders to
+its [bundled fallback skills](#built-in-fallback-skills) — full
+`SKILL.md` playbooks shipped in the package — so **cp runs without any
+external workflow provider**. Install Superpowers to use its skills
+directly; whenever a routed skill is missing, cp still hands the agent
+the matching fallback skill. The short inline prompts in
+`templates/config.json:cp.providers.manual.prompts` are only a last
+resort when no fallback skill matches (e.g. `finish`, `worktree`).
 
 Write your own: drop a `providers.<name>` block into
 `.planning/config.json` mapping the canonical roles (`brainstorm`,
 `plan`, `execute`, `review`, `finish`, `worktree`, `tdd`, `debug`,
-`verify`, ...) to skill paths in your plugin. See
-[`docs/writing-providers.md`](./docs/writing-providers.md).
+`verify`, `parallel`, `ui_design`, ...) to skill paths in your plugin.
+See [`docs/writing-providers.md`](./docs/writing-providers.md).
+
+---
+
+## Built-in fallback skills
+
+cp bundles nine complete skills in the npm package
+(`templates/fallback-skills/<id>/SKILL.md`). When a phase's skill can't
+be loaded, the wave points the agent at the matching bundled skill
+instead of degrading to a three-sentence prompt, so workflows keep their
+methodology with zero external dependencies. The skills are adapted to
+cp's `.planning/` artefacts (PLAN.md, SUMMARY.md, REVIEW-LOG.md) and
+stop at the phase boundary — the workflow, not the skill, decides what
+runs next.
+
+| Fallback skill (`cp:fallback/<id>`) | Routing aliases | Adapted from |
+| ----------------------------------- | --------------- | ------------ |
+| `brainstorming`                  | `brainstorm`, `cp:manual/brainstorm` | obra/superpowers (MIT) |
+| `writing-plans`                  | `plan`, `quick_design`, `cp:manual/plan` | obra/superpowers (MIT) |
+| `subagent-driven-development`    | `execute`, `execute_simple`, `executing-plans`, `cp:manual/execute`, `cp:manual/execute_simple` | obra/superpowers (MIT) |
+| `test-driven-development`        | `tdd`, `test`, `cp:manual/tdd` | obra/superpowers (MIT) |
+| `code-review`                    | `review`, `requesting-code-review`, `receiving-code-review`, `receive_review`, `cp:manual/review`, `cp:manual/receive_review` | obra/superpowers (MIT) |
+| `systematic-debugging`           | `debug`, `cp:manual/debug` | obra/superpowers (MIT) |
+| `verification-before-completion` | `verify`, `cp:manual/verify` | obra/superpowers (MIT) |
+| `dispatching-parallel-agents`    | `parallel`, `cp:manual/parallel` | obra/superpowers (MIT) |
+| `ui-design`                      | `ui`, `ui_design`, `frontend-design`, `web-design-guidelines`, `impeccable`, `cp:manual/ui_design` | Impeccable (Apache-2.0) + Vercel Web Interface Guidelines (MIT) |
+
+`finish` and `worktree` have no fallback skill.
+
+**When a fallback applies.** With `builtin_fallback_skills` on (the
+default; see *Switches* below), cp attaches a fallback skill when:
+
+- the configured provider is not detected;
+- the provider is detected but the requested skill isn't in its catalog
+  (e.g. `ui-design` under Superpowers);
+- `workflow_provider` is `manual`, whose roles map to `cp:manual/<key>`
+  placeholders;
+- a phase uses a routing key the active provider doesn't map (e.g.
+  `ui_design` under Superpowers).
+
+Lookup is exact id, then exact alias — never fuzzy or role-based. An
+external skill that is available still wins. If nothing resolves (no
+skill and no fallback), the legacy chain still applies: the `manual`
+provider's inline prompt for the phase role, then a plain subagent
+dispatch.
+
+**What the wave looks like.** The format is harness-first: the wave
+names the real skill to try, then the fallback to follow if your harness
+can't load it. Preview any run with
+`cp run <workflow> <name> --plan-only`:
+
+```
+Phase: build-settings-page
+  role:  developer
+  model: (absent)
+  invoke skill: ui-design
+  fallback skill: cp:fallback/ui-design
+  fallback path: <cp package>/templates/fallback-skills/ui-design/SKILL.md
+  persist_output: (absent)
+  [resolution] fallback: "ui-design" not in superpowers catalog; if your harness cannot load "ui-design", read the fallback path and follow it
+  prompt: |
+    Build the settings page.
+
+[attestation] End your mark-complete summary with one line naming the skill you
+followed — the loaded skill or the fallback:
+    invoked_skill: ui-design
+    invoked_skill: cp:fallback/ui-design
+```
+
+`invoke skill:` appears only when the requested name is a loadable
+skill; for `cp:manual/*` placeholders the wave shows just the
+`fallback skill:` and `fallback path:` lines. `cp doctor` marks roles
+that would fall back (`ui_design -> superpowers/(no mapping) →
+cp:fallback/ui-design`; `--json` adds a `fallbackSkill` field per
+role).
+
+**Attestation.** End each phase's mark-complete summary with
+`invoked_skill: <requested>` if you loaded the real skill, or
+`invoked_skill: cp:fallback/<id>` if you followed the fallback. cp
+records the resolved and requested skill per phase, and `cp audit`'s
+`skill-resolved-but-not-loaded` rule checks each phase against its own
+resolved or requested skill.
+
+**Project overrides.** Put `.planning/fallback-skills/<id>/SKILL.md` in
+your repo to customize a bundled skill or add a new one. A folder with
+the same id shadows the bundled skill and keeps its aliases, so
+`cp:manual/<key>` routing still reaches your version. Frontmatter is
+optional (a plain Markdown body works); add `aliases:` to route extra
+names to a new skill. Ids must match `^[a-z0-9][a-z0-9-]*$`. Treat these
+files like any other committed agent instructions.
+
+**Switches** (`.planning/config.json` → `cp.behavior`):
+
+| Key                       | Default | Effect |
+| ------------------------- | ------- | ------ |
+| `builtin_fallback_skills` | `true`  | `false` turns fallback skills off and restores v1.10 skill resolution and wave output. |
+| `inline_fallback_skills`  | `false` | `true` appends the skill body to the phase prompt as `[fallback-skill id="<id>"]…[/fallback-skill]`, for harnesses that can't read files outside the workspace (the bundled path lives in npm's global or npx directory). |
+
+**Licensing.** The bundled skills are modified derivatives of
+obra/superpowers (MIT), pbakaus/impeccable (Apache-2.0), and Vercel's
+web-interface-guidelines / agent-skills (MIT). Full license texts and
+the per-skill source list are in
+[`templates/fallback-skills/THIRD_PARTY_NOTICES.md`](./templates/fallback-skills/THIRD_PARTY_NOTICES.md);
+each `SKILL.md` records its upstream repo, path, commit `ref`, and
+`last_synced` date in frontmatter.
+
+**Maintainers.** `scripts/sync-fallback-skills.js` is dev-only (not
+shipped) and never touches the network:
+
+```bash
+node scripts/sync-fallback-skills.js --check
+# validate every bundled skill, its provenance, and THIRD_PARTY_NOTICES.md
+
+node scripts/sync-fallback-skills.js --diff [--source <owner/repo>=<checkout>]
+# diffstat of upstream changes since each skill's pinned ref, from local checkouts
+```
+
+`--diff` uses the Superpowers plugin checkout under
+`~/.copilot/installed-plugins` automatically when present, and prints the
+upstream HEAD so you can `git diff <ref>..HEAD -- <path>` for details before
+updating a skill and its `ref`. `npm test` runs the same catalog validation.
 
 ---
 
@@ -638,9 +766,12 @@ Highlights:
 - **Drift defence** (`lib/audit*.js`, `lib/reconcile.js`,
   `lib/supersede-deviate.js`, `lib/hooks.js`): detect → classify →
   fix → block (git hook) loop.
-- **Provider routing** (`lib/provider.js`): resolves `role:`/`skill:`
-  via `config.json:cp.providers` with `manual` as a guaranteed
-  fallback.
+- **Provider routing** (`lib/provider.js`, `lib/fallback-skills.js`):
+  resolves `role:`/`skill:` via `config.json:cp.providers` with
+  `manual` as a guaranteed fallback; when a routed skill is
+  unavailable, the wave points at a bundled `cp:fallback/<id>` skill
+  from `templates/fallback-skills/` (or a project override in
+  `.planning/fallback-skills/`).
 
 ---
 
@@ -660,7 +791,7 @@ walkthroughs of each built-in workflow.
 
 ## Status
 
-cp is on **v1.8**. Stable enough to dogfood; the workflow engine,
+cp is on **v1.11**. Stable enough to dogfood; the workflow engine,
 state layer, and drift-defence verbs are all considered API surfaces.
 Breaking changes will be called out in [`CHANGELOG.md`](./CHANGELOG.md)
 and each major release ships migration notes under `docs/MIGRATION-*.md`.
@@ -678,6 +809,10 @@ and how to adopt it.
 - The default `superpowers` provider is designed around
   [Superpowers](https://github.com/obra/superpowers) by Jesse Vincent —
   install it and cp's workflows light up with full agentic skills.
+- The [built-in fallback skills](#built-in-fallback-skills) are adapted
+  from Superpowers (MIT), [Impeccable](https://github.com/pbakaus/impeccable)
+  (Apache-2.0), and Vercel's Web Interface Guidelines (MIT) — see
+  [`templates/fallback-skills/THIRD_PARTY_NOTICES.md`](./templates/fallback-skills/THIRD_PARTY_NOTICES.md).
 
 ## License
 

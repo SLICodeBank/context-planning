@@ -6,7 +6,7 @@ tier: phase
 status: pending
 created: 2026-06-02
 updated: 2026-06-02
-base-commit: HEAD
+base-commit: 87e75e801633a8a255147651c4c401f996f7721e
 expected_files:
   - lib/runtime.js
   - test/unit-runtime-resolution-chain.js

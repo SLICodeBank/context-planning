@@ -130,6 +130,7 @@ section('checkInvalidBaseCommit: bogus SHA -> HIGH');
   ok('one finding', f.length === 1, `got ${f.length}: ${JSON.stringify(f)}`);
   ok('severity HIGH', f[0].severity === 'HIGH');
   ok('mentions phase', /Phase 1/.test(f[0].message));
+  ok('fix names a real reconcile path', /--infer-shas/.test(f[0].fix) && !/--rebase-sha/.test(f[0].fix), f[0].fix);
 }
 
 section('checkInvalidBaseCommit: real SHA -> no finding');

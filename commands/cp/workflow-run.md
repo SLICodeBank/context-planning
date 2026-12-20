@@ -78,17 +78,32 @@ worktree   -> superpowers/using-git-worktrees
 tdd        -> superpowers/test-driven-development
 debug      -> superpowers/systematic-debugging
 verify     -> superpowers/verification-before-completion
+parallel   -> superpowers/dispatching-parallel-agents
+ui_design  -> superpowers/(no mapping) → cp:fallback/ui-design
 ```
 
-For each phase the workflow declares (visible via `cp workflow show
-<WORKFLOW>`), confirm its `role:` has a resolved skill. If any role
-maps to nothing (provider = `manual`, or skill not installed):
+A trailing `→ cp:fallback/<id>` means the role's skill is unavailable
+(provider = `manual`, provider not installed, or skill missing from
+its catalog) and cp will route that role to a bundled fallback skill.
+**Fallback is automatic — do not ask the user to approve a "manual
+fallback".** In the wave loop (Step 5), such a phase shows
+`fallback skill: cp:fallback/<id>` and `fallback path: <SKILL.md>`
+(plus `invoke skill: <name>` when there is a real skill to try first);
+the wave block is authoritative, so check it for every phase. Invoke
+the named skill if your harness can load it; otherwise read the file
+at `fallback path` and follow it. End that phase's summary with
+`invoked_skill: <name>` or `invoked_skill: cp:fallback/<id>`, matching
+what you followed.
+
+Only when a phase has neither a loadable skill nor a fallback skill
+(e.g. `finish` or `worktree` under `manual`, which resolve to bare
+`cp:manual/*` placeholders):
 
 - Print the gap and ask the user: "Role `<role>` for phase `<phase>`
-  has no resolved skill. Continue with manual fallback for that
-  phase (you'll do the work yourself), or abort and install the
-  provider?"
-- If manual fallback is accepted: record which phases are manual and
+  has no resolved skill or fallback skill. Continue inline for that
+  phase (you'll do the work yourself from the phase prompt), or abort
+  and install the provider?"
+- If inline execution is accepted: record which phases are inline and
   carry that decision into the wave loop.
 
 ## Step 4 — Start the run

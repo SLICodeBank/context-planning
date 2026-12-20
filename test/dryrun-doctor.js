@@ -159,6 +159,27 @@ section('cp doctor: exit 0 with fallback enabled (default)');
 }
 
 // ============================================================
+section('cp doctor: built-in fallback skill per role (v1.11)');
+{
+  const root = track(mktmp('fallback-skills'));
+  buildFixture(root, { cp: { workflow_provider: 'no-such-provider' } });
+  const { stdout: jsonOut, exitCode } = runDoctor(root, ['--json']);
+  eq('exit code 0', exitCode, 0);
+  let json = null;
+  try { json = JSON.parse(jsonOut); } catch (_) { json = null; }
+  ok('json parses', json !== null);
+  if (json) {
+    eq('plan falls back to writing-plans', json.roles.plan && json.roles.plan.fallbackSkill, 'cp:fallback/writing-plans');
+    eq('ui_design falls back to ui-design', json.roles.ui_design && json.roles.ui_design.fallbackSkill, 'cp:fallback/ui-design');
+    ok('parallel role listed', !!json.roles.parallel);
+  }
+  const { stdout: human } = runDoctor(root);
+  ok('human output shows fallback hint', human.includes('→ cp:fallback/writing-plans'), human);
+  const { stdout: quiet } = runDoctor(root, ['--quiet']);
+  ok('quiet output lists ui_design with its fallback', /ui_design.*cp:fallback\/ui-design/.test(quiet), quiet);
+}
+
+// ============================================================
 section('cp doctor --fix-dual-plan: no dual-plan → no-op');
 {
   const root = track(mktmp('fdp-noop'));

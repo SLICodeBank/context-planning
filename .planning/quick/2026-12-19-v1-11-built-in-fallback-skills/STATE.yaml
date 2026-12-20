@@ -1,0 +1,17 @@
+workflow: complete-milestone
+slug: 2026-12-19-v1-11-built-in-fallback-skills
+status: done
+binding: quick
+started: 2026-12-20T01:29:00.807Z
+last_activity: 2026-12-20T01:29:58.279Z
+current_phase: null
+completed:
+  - verify
+  - complete
+  - finalize
+artifacts:
+  verify: 01-verify.md
+  complete: 02-complete.md
+  finalize: 03-finalize.md
+template_path: C:\Users\sli\src\github\context-planning\templates\workflows\complete-milestone.yaml
+current_wave: 3

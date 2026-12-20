@@ -2,7 +2,7 @@
 - **Current milestone:** (none)
 - **Slug:** -
 - **Status:** idle
-- **Updated:** 2026-05-31
+- **Updated:** 2026-12-19
 <!-- cp:current-focus -->
 
 # Project State
@@ -16,11 +16,11 @@ See: .planning/PROJECT.md (updated 2026-05-25)
 
 ## Current Position
 
-Phase: 110 (v1.9 Framework Bug Fixes from v1.8.1 Retro)
-Plan: -
-Status: Phase complete
-Current focus: bug-f-skill-attestation
-Last activity: capture inbox item #7
+Phase: -
+Plan: 173 of 173
+Status: Idle
+Current focus: -
+Last activity: /cp-complete-milestone v1.10 Skill Routing & Verify Gate
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -81,6 +81,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-06-01
-Stopped at: shipped Milestone workflow end-to-end + quick attach
+Last session: 2026-12-20
+Stopped at: shipped v1.11 Built-in Fallback Skills
 Resume file: None

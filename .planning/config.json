@@ -158,7 +158,9 @@
       "fall_back_to_manual_if_provider_missing": true,
       "auto_update_state_after_phase": true,
       "auto_tick_roadmap_after_phase": true,
-      "gsd_compat_mode": true
+      "gsd_compat_mode": true,
+      "builtin_fallback_skills": true,
+      "inline_fallback_skills": false
     },
     "harnesses": {
       "copilot": {

@@ -671,9 +671,8 @@ Plans:
 
 </details>
 
-### 🚧 v1.9 Framework Bug Fixes from v1.8.1 Retro (In Progress)
-
-
+<details>
+<summary>✅ v1.9 Framework Bug Fixes from v1.8.1 Retro (Phases 102-110) — SHIPPED 2026-06-01</summary>
 
 ### Phase 102: brainstorm
 
@@ -693,7 +692,9 @@ Plans:
 
 ### Phase 110: bug-f-skill-attestation
 
-### 🚧 v1.10 Skill Routing & Verify Gate (In Progress)
+</details>
+<details>
+<summary>✅ v1.10 Skill Routing & Verify Gate (Phases 111-118) — SHIPPED 2026-06-02</summary>
 
 ### Phase 111: brainstorm
 
@@ -710,6 +711,30 @@ Plans:
 ### Phase 117: milestone-yaml-verify-phase-and-integration-tests
 
 ### Phase 118: docs-changelog-release
+
+</details>
+<details>
+<summary>✅ v1.11 Built-in Fallback Skills (Phases 119-127) — SHIPPED 2026-12-19</summary>
+
+### Phase 119: brainstorm
+
+### Phase 120: propose-project-updates
+
+### Phase 121: review
+
+### Phase 122: fallback-catalog-loader
+
+### Phase 123: engineering-fallback-skills
+
+### Phase 124: ui-design-fallback-skill
+
+### Phase 125: runtime-fallback-resolution
+
+### Phase 126: fallback-attestation-audit-doctor
+
+### Phase 127: fallback-sync-docs-release
+
+</details>
 ## Progress
 
 **Execution Order:**

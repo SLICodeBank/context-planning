@@ -41,6 +41,13 @@ console.log('\nintegration-mark-complete-invoked-skill:');
  * Returns { dir, slug, phaseId }.
  */
 function mkFixture() {
+  return mkFixtureWith('subagent-driven-development', {});
+}
+
+/**
+ * Like mkFixture, but with a chosen phase skill and .planning/config.json.
+ */
+function mkFixtureWith(skill, config) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cp-mci-'));
   execSync('git init -q -b main', { cwd: dir });
   execSync('git config user.email t@l', { cwd: dir });
@@ -54,7 +61,7 @@ function mkFixture() {
     '# Roadmap\n\n## Phases\n\n### Phase 1: Target\n');
   fs.writeFileSync(path.join(dir, '.planning', 'phases', '01-target', 'PLAN.md'),
     '---\nphase: "1"\n---\n# Phase 1\n');
-  fs.writeFileSync(path.join(dir, '.planning', 'config.json'), JSON.stringify({}));
+  fs.writeFileSync(path.join(dir, '.planning', 'config.json'), JSON.stringify(config));
   execSync('git add -A && git commit -q -m "seed"', { cwd: dir });
 
   // Build a minimal 1-phase workflow template
@@ -63,7 +70,7 @@ function mkFixture() {
     version: 1,
     binds_to: 'phase',
     phases: [
-      { phase: { id: 'execute', description: 'do it', prompt: 'go', skill: 'subagent-driven-development' } },
+      { phase: { id: 'execute', description: 'do it', prompt: 'go', skill } },
     ],
   });
   const wfPath = path.join(dir, 'single.yaml');
@@ -207,6 +214,42 @@ section('Test 9: phase with no skill → resolved_skill=(absent) persisted in ru
   const data = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
   ok('resolved_skill is (absent) for skill-less phase', data.resolved_skill === '(absent)',
     `got: ${JSON.stringify(data)}`);
+}
+
+section('Test 10: fan-out child phase ids persist under an encoded file name');
+{
+  const { dir, slug } = mkFixture();
+  runtime._writeInvokedSkillState(slug, 'child-plan::item-1', 'writing-plans', 'writing-plans', dir);
+  const stateFile = path.join(dir, '.planning', '.run-state', slug, 'child-plan%3A%3Aitem-1.json');
+  ok('encoded run-state file written', fs.existsSync(stateFile), `path: ${stateFile}`);
+  const data = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : {};
+  ok('attestation persisted', data.invoked_skill === 'writing-plans', `got: ${JSON.stringify(data)}`);
+}
+
+section('Test 11: placeholder skill records its fallback as the resolved skill');
+{
+  const { dir, slug, phaseId } = mkFixtureWith('cp:manual/execute', {});
+  runtime.markPhaseComplete(slug, phaseId,
+    '# Summary\n\ninvoked_skill: cp:fallback/subagent-driven-development\n',
+    { projectDir: dir, now: new Date('2024-01-01T11:00:00Z') }
+  );
+  const data = JSON.parse(fs.readFileSync(path.join(dir, '.planning', '.run-state', slug, `${phaseId}.json`), 'utf8'));
+  ok('resolved_skill is the fallback', data.resolved_skill === 'cp:fallback/subagent-driven-development',
+    `got: ${JSON.stringify(data)}`);
+  ok('no requested_skill for a placeholder', !('requested_skill' in data), `got: ${JSON.stringify(data)}`);
+}
+
+section('Test 12: fallback for a loadable skill also records the requested skill');
+{
+  const { dir, slug, phaseId } = mkFixtureWith('ui-design', { cp: { workflow_provider: 'no-such-provider' } });
+  runtime.markPhaseComplete(slug, phaseId,
+    '# Summary\n\ninvoked_skill: cp:fallback/ui-design\n',
+    { projectDir: dir, now: new Date('2024-01-01T11:00:00Z') }
+  );
+  const data = JSON.parse(fs.readFileSync(path.join(dir, '.planning', '.run-state', slug, `${phaseId}.json`), 'utf8'));
+  ok('resolved_skill is cp:fallback/ui-design', data.resolved_skill === 'cp:fallback/ui-design', `got: ${JSON.stringify(data)}`);
+  ok('requested_skill is ui-design', data.requested_skill === 'ui-design', `got: ${JSON.stringify(data)}`);
+  ok('record marked as v1.11 attestation', data.attestation_version === 2, `got: ${JSON.stringify(data)}`);
 }
 
 // ---- summary ----

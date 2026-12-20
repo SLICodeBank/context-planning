@@ -1,7 +1,7 @@
 ---
 phase: "105"
 name: "Bug A: ROADMAP scanner accepts both ### and #### Phase headings"
-base-commit: 0000000000000000000000000000000000000000
+base-commit: a3e7e0c2e63c8c467601e040fc7f7826dcc2ee20
 ---
 
 # Bug A: Fix ROADMAP Scanner Regex Hardcoding

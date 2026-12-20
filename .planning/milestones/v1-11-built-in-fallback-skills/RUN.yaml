@@ -1,0 +1,146 @@
+workflow: milestone
+slug: v1-11-built-in-fallback-skills
+status: done
+binding: milestone
+started: 2026-12-19T17:09:54.864Z
+last_activity: 2026-12-19T23:18:49.056Z
+current_wave: 20
+completed:
+  - setup
+  - brainstorm
+  - propose-project-updates
+  - apply-project-updates
+  - propose-phases
+  - child-plan::fallback-catalog-loader
+  - child-execute::fallback-catalog-loader
+  - child-plan::engineering-fallback-skills
+  - child-execute::engineering-fallback-skills
+  - child-plan::ui-design-fallback-skill
+  - child-execute::ui-design-fallback-skill
+  - child-plan::runtime-fallback-resolution
+  - child-execute::runtime-fallback-resolution
+  - child-plan::fallback-attestation-audit-doctor
+  - child-execute::fallback-attestation-audit-doctor
+  - child-plan::fallback-sync-docs-release
+  - child-execute::fallback-sync-docs-release
+  - verify
+  - review
+  - finalize
+phaseNumByPhaseId:
+  brainstorm: 119
+  propose-project-updates: 120
+  review: 121
+  fallback-catalog-loader: 122
+  child-plan::fallback-catalog-loader: 122
+  child-execute::fallback-catalog-loader: 122
+  engineering-fallback-skills: 123
+  child-plan::engineering-fallback-skills: 123
+  child-execute::engineering-fallback-skills: 123
+  ui-design-fallback-skill: 124
+  child-plan::ui-design-fallback-skill: 124
+  child-execute::ui-design-fallback-skill: 124
+  runtime-fallback-resolution: 125
+  child-plan::runtime-fallback-resolution: 125
+  child-execute::runtime-fallback-resolution: 125
+  fallback-attestation-audit-doctor: 126
+  child-plan::fallback-attestation-audit-doctor: 126
+  child-execute::fallback-attestation-audit-doctor: 126
+  fallback-sync-docs-release: 127
+  child-plan::fallback-sync-docs-release: 127
+  child-execute::fallback-sync-docs-release: 127
+milestoneName: v1.11 Built-in Fallback Skills
+template_path: C:\Users\sli\src\github\context-planning\templates\workflows\milestone.yaml
+parent_outputs:
+  propose-phases:
+    optimizable: false
+    items:
+      - id: fallback-catalog-loader
+        title: lib/fallback-skills.js catalog loader, validator, and behavior switches
+        summary: "Implement lib/fallback-skills.js per spec §4.1:
+          listFallbackSkills(projectDir) scanning
+          .planning/fallback-skills/*/SKILL.md (project, shadows by id) and
+          templates/fallback-skills/*/SKILL.md (builtin via paths.pluginRoot);
+          resolveFallbackSkill(names, projectDir) exact id then exact alias,
+          project beats builtin, scan-based lookup (no path.join on requested
+          names); readFallbackSkillBody; validateFallbackSkill(entry, {bundled})
+          enforcing §3.2 frontmatter rules (name==folder id, id regex,
+          description, unique aliases not equal to other ids, upstream_sources
+          repo/path/ref/license, non-empty body). Malformed project overrides
+          warn once and are ignored. Add cp.behavior.builtin_fallback_skills
+          (true) and cp.behavior.inline_fallback_skills (false) to
+          templates/config.json. New test/unit-fallback-skills.js wired into npm
+          test, using temp-dir fixtures (bundled-catalog validation is added in
+          the content phases)."
+      - id: engineering-fallback-skills
+        title: Eight cp-adapted engineering fallback skills + THIRD_PARTY_NOTICES
+        summary: Author
+          templates/fallback-skills/{brainstorming,writing-plans,subagent-driven-development,test-driven-development,code-review,systematic-debugging,verification-before-completion,dispatching-parallel-agents}/SKILL.md
+          adapted from obra/superpowers @
+          f2cbfbefebbfef77321e4c9abc9e949826bea9d7 (v5.1.0, MIT) with aliases
+          from spec §3.4, following the §3.3 authoring rules (end at phase
+          boundary/no skill chaining, write to phase-nominated outputs, calling
+          command's git policy, no worktrees/external binaries, use
+          templates/PLAN.md, SUMMARY.md, REVIEW-LOG.md). Create
+          templates/fallback-skills/THIRD_PARTY_NOTICES.md with the full
+          superpowers MIT license text + copyright and a modification notice.
+          Extend test/unit-fallback-skills.js to validate every bundled skill
+          and notices coverage.
+      - id: ui-design-fallback-skill
+        title: ui-design fallback skill synthesized from Impeccable + Vercel guidelines
+        summary: "Author templates/fallback-skills/ui-design/SKILL.md:
+          framework-agnostic UI design/review playbook combining
+          pbakaus/impeccable craft rules (surface modes, brief wins, refinement
+          vs redesign, anti-slop hierarchy/typography/color/motion checklist)
+          with vercel-labs web-design-guidelines / web-interface-guidelines
+          (landmarks, keyboard/focus, forms, reduced motion, responsive,
+          composition), capturing tokens in DESIGN.md; no .impeccable/ or npx
+          binaries. Record upstream_sources with commit SHAs and licenses
+          (Apache-2.0, MIT). Append Apache-2.0 text + Impeccable attribution and
+          Vercel MIT texts to THIRD_PARTY_NOTICES.md. Bundled-catalog validation
+          test covers it."
+      - id: runtime-fallback-resolution
+        title: Runtime availability rule, fallback triggers, and harness-first wave
+          format
+        summary: "Wire lib/runtime.js resolvePhaseSkill per spec §4.3: single
+          availability rule (owning provider detected AND (no probe-able catalog
+          OR skillExists)) applied to routing-key, pinned, exact, and sigil
+          paths; attach fallbackSkill/fallbackReason/requestedSkill without
+          changing existing name/source contracts; _chainFallback tries the
+          catalog before manual-prompt; unknown literals under an undetected
+          provider try the catalog before pass-through; gated by
+          behavior.builtin_fallback_skills. formatInstruction per §4.5: keep
+          `invoke skill: <requested>` when real, add `fallback skill:
+          cp:fallback/<id>` + `fallback path:` + [resolution] line + one legend
+          line; inline mode; verbose extra line; attestation accepts requested
+          or cp:fallback/<id>. Config per §4.4: superpowers/manual/echo
+          `parallel`, manual/echo `ui_design`, CONFIG_FALLBACKS parallel_skill +
+          ui_design_skill (strict ui-design). New
+          test/integration-fallback-skills-runtime.js (deterministic via
+          monkey-patched detection) covering provider-missing, catalog-gap,
+          switch-off byte-identical, inline, verbose; full npm test green."
+      - id: fallback-attestation-audit-doctor
+        title: Attestation persistence, per-phase audit rule, and cp doctor fallback
+          reporting
+        summary: "markPhaseComplete persists resolved_skill=cp:fallback/<id> and
+          requested_skill in .planning/.run-state (spec §4.6). Rework
+          lib/audit.js checkSkillResolvedButNotLoaded: records with
+          resolved_skill are checked per phase against {resolved_skill,
+          requested_skill} regardless of the execute-skill gate (clean / LOW
+          inline-fallback / MEDIUM unrecorded / MEDIUM mismatch); legacy records
+          without resolved_skill keep today's behavior so existing fixtures
+          pass; removes the current brainstorm-vs-execute false positives.
+          bin/commands/doctor.js adds parallel + ui_design roles and shows `→
+          cp:fallback/<id>` (human, --quiet) and fallbackSkill (--json) per spec
+          §4.7. Tests extend integration-audit-skill-resolved-but-not-loaded.js
+          and dryrun-doctor.js."
+      - id: fallback-sync-docs-release
+        title: Maintainer sync script, docs, CHANGELOG, and 1.11.0 release prep
+        summary: "Add dev-only scripts/sync-fallback-skills.js (spec §5): --check reuses
+          validateFallbackSkill + notices coverage + upstream-leftover lint;
+          --diff --source <owner/repo>=<checkout> runs git diff <ref>..HEAD --
+          <path> per sourced skill, auto-detecting the superpowers plugin
+          checkout; no network. Update README (fallback catalog + overrides +
+          switches), docs/writing-providers.md (stale manual-provider text),
+          commands/cp/workflow-run.md Step 3 (fallback is automatic), PROJECT.md
+          Key Decisions rows, CHANGELOG [1.11.0], package.json version 1.11.0.
+          Do not publish to npm or push without explicit user approval."

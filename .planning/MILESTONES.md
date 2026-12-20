@@ -944,3 +944,47 @@
 - Phase 99: project-registry-and-list ☑ 7746d36 — see `.planning/phases/99-project-registry-and-list-7746d36/`
 - Phase 100: cp-quick-attach-by-name ☑ 5102800 — see `.planning/phases/100-cp-quick-attach-by-name-5102800/`
 - Phase 101: docs-and-v1.8-release — see `.planning/phases/101-docs-and-v1-8-release/`
+
+## v1.9 Framework Bug Fixes from v1.8.1 Retro  — shipped 2026-06-01
+
+**Phases:** 102-110    **Plans:** 0    **Duration:** —
+
+**Phase summaries:**
+- Phase 102: brainstorm — see `.planning/phases/102-brainstorm/`
+- Phase 103: propose-project-updates — see `.planning/phases/103-propose-project-updates/`
+- Phase 104: review — see `.planning/phases/104-review/`
+- Phase 105: bug-a-roadmap-scanner — see `.planning/phases/105-bug-a-roadmap-scanner/`
+- Phase 106: bug-b-write-summary-frontmatter — see `.planning/phases/106-bug-b-write-summary-frontmatter/`
+- Phase 107: bug-c-complete-milestone-banner — see `.planning/phases/107-bug-c-complete-milestone-banner/`
+- Phase 108: bug-d-doctor-fix-dual-plan — see `.planning/phases/108-bug-d-doctor-fix-dual-plan/`
+- Phase 109: bug-e-audit-sham-review-log — see `.planning/phases/109-bug-e-audit-sham-review-log/`
+- Phase 110: bug-f-skill-attestation — see `.planning/phases/110-bug-f-skill-attestation/`
+
+## v1.10 Skill Routing & Verify Gate  — shipped 2026-06-02
+
+**Phases:** 111-118    **Plans:** 0    **Duration:** —
+
+**Phase summaries:**
+- Phase 111: brainstorm — see `.planning/phases/111-brainstorm/`
+- Phase 112: propose-project-updates — see `.planning/phases/112-propose-project-updates/`
+- Phase 113: review — see `.planning/phases/113-review/`
+- Phase 114: provider-skill-availability-and-sigil — see `.planning/phases/114-provider-skill-availability-and-sigil/`
+- Phase 115: runtime-resolution-chain-and-diagnostic — see `.planning/phases/115-runtime-resolution-chain-and-diagnostic/`
+- Phase 116: cp-run-verify-subcommand — see `.planning/phases/116-cp-run-verify-subcommand/`
+- Phase 117: milestone-yaml-verify-phase-and-integration-tests — see `.planning/phases/117-milestone-yaml-verify-phase-and-integrat/`
+- Phase 118: docs-changelog-release — see `.planning/phases/118-docs-changelog-release/`
+
+## v1.11 Built-in Fallback Skills  — shipped 2026-12-19
+
+**Phases:** 119-127    **Plans:** 0    **Duration:** —
+
+**Phase summaries:**
+- Phase 119: brainstorm — see `.planning/phases/119-brainstorm/`
+- Phase 120: propose-project-updates — see `.planning/phases/120-propose-project-updates/`
+- Phase 121: review — see `.planning/phases/121-review/`
+- Phase 122: fallback-catalog-loader — see `.planning/phases/122-fallback-catalog-loader/`
+- Phase 123: engineering-fallback-skills — see `.planning/phases/123-engineering-fallback-skills/`
+- Phase 124: ui-design-fallback-skill — see `.planning/phases/124-ui-design-fallback-skill/`
+- Phase 125: runtime-fallback-resolution — see `.planning/phases/125-runtime-fallback-resolution/`
+- Phase 126: fallback-attestation-audit-doctor — see `.planning/phases/126-fallback-attestation-audit-doctor/`
+- Phase 127: fallback-sync-docs-release — see `.planning/phases/127-fallback-sync-docs-release/`
