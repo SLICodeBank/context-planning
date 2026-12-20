@@ -778,9 +778,19 @@ Highlights:
 ## Testing
 
 ```bash
-npm test         # 87 test files; ~1.5 minutes
-npm run coverage # local HTML coverage
+npm test                # every test/*.js file, in parallel; ~4 minutes
+npm test -- lifecycle   # only files whose name contains "lifecycle"
+npm test -- --jobs 4    # set the worker count (or CP_TEST_JOBS=4)
+npm run test:serial     # one file at a time
+npm run coverage        # local HTML coverage
 ```
+
+`npm test` runs `scripts/run-tests.js`. Each top-level `test/*.js` file
+runs in its own `node` process, with workers defaulting to the CPU count
+minus one (at most 8). Each file reports one `ok`/`FAIL` line, and the
+full output of failing files is printed at the end. Files under
+`test/fixtures/` and `test/helpers/` are not run. The ~4 minutes was
+measured with 8 workers on a 16-core machine (106 files).
 
 The test suite covers schema validation, lifecycle transitions,
 fan-out runtime, supervisor flow, drift detection, harness

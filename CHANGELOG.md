@@ -6,6 +6,19 @@ this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Parallel `npm test`.** `npm test` now runs `scripts/run-tests.js`,
+  which runs every top-level `test/*.js` file in its own process (up to 8 at
+  once by default) and prints full output only for failing files. A full run
+  takes about 4 minutes on a 16-core machine, down from about 25 minutes.
+  Use `--jobs N` (or `CP_TEST_JOBS`), `--serial` (`npm run test:serial`), or
+  name filters (`npm test -- lifecycle`). It also runs
+  `unit-workflow-auto-inject-finalize.js` and
+  `unit-workflow-template-validate.js`, which the old `&&` chain skipped,
+  and `test/unit-lifecycle.js` is split into three files so no single file
+  holds up a parallel run.
+
 ## [1.11.0] - 2026-12-19 — Built-in Fallback Skills
 
 cp workflows now keep full methodology when the configured workflow

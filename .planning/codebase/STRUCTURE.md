@@ -33,7 +33,7 @@ Use the canonical pattern from `lib/inbox.js` (v0.4.0) or `lib/worktree.js` (v0.
 - add `bin/cp.js cmd<Name>` and wire it in `main()`
 - add `commands/cp/<name>.md`
 - add `test/unit-<name>.js`
-- register `unit-<name>.js` in `package.json` `scripts.test`
+- no registration needed: `npm test` picks up every top-level `test/*.js`
 - update `usage()` text in `bin/cp.js`
 
 ## Where do I put a NEW harness installer?
