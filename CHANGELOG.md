@@ -79,16 +79,17 @@ a non-loadable `invoke skill: cp:manual/<key>` directive.
 - **`workflow_provider: manual`.** It emitted non-loadable
   `invoke skill: cp:manual/<key>` directives; those phases now get their
   bundled fallback skill.
-- `cp project-update` `mark-validated` no longer writes a doubled "✓ ✓"
-  prefix.
-- `cp complete-milestone` only promotes/deletes
-  `.planning/MILESTONE-CONTEXT.md` when its header (`Slug:` line or
-  `# Milestone Context:` heading) names the milestone being completed; a
-  context owned by another open milestone is left in place. The promoted
-  DESIGN.md now lands under the ROADMAP milestone's canonical slug even when
-  a partial name is passed.
-- `cp audit` `invalid-base-commit` fix hint no longer suggests the nonexistent
-  `cp reconcile --rebase-sha`.
+- **Doubled tick from `mark-validated`.** Project updates wrote "✓ ✓" when
+  moving a bold Active bullet to Validated. They now write a single "✓".
+- **`cp complete-milestone` and another milestone's context.** It promoted and
+  deleted `.planning/MILESTONE-CONTEXT.md` whichever milestone it described.
+  It now does so only when the file's `Slug:` line or `# Milestone Context:`
+  heading names the milestone being completed, and otherwise leaves it in
+  place. The promoted DESIGN.md also lands under the milestone's full slug
+  when a partial name is passed.
+- **`invalid-base-commit` fix hint.** It suggested a nonexistent
+  `cp reconcile --rebase-sha`. It now says to set `base-commit`, or to delete
+  it and run `cp reconcile <N> --infer-shas`.
 
 ### Tests
 
