@@ -713,7 +713,8 @@ Plans:
 ### Phase 118: docs-changelog-release
 
 </details>
-### 🚧 v1.11 Built-in Fallback Skills (In Progress)
+<details>
+<summary>✅ v1.11 Built-in Fallback Skills (Phases 119-127) — SHIPPED 2026-12-20</summary>
 
 ### Phase 119: brainstorm
 
@@ -733,6 +734,7 @@ Plans:
 
 ### Phase 127: fallback-sync-docs-release
 
+</details>
 ## Progress
 
 **Execution Order:**

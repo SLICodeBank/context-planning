@@ -973,3 +973,18 @@
 - Phase 116: cp-run-verify-subcommand — see `.planning/phases/116-cp-run-verify-subcommand/`
 - Phase 117: milestone-yaml-verify-phase-and-integration-tests — see `.planning/phases/117-milestone-yaml-verify-phase-and-integrat/`
 - Phase 118: docs-changelog-release — see `.planning/phases/118-docs-changelog-release/`
+
+## v1.11 Built-in Fallback Skills  — shipped 2026-12-20
+
+**Phases:** 119-127    **Plans:** 0    **Duration:** —
+
+**Phase summaries:**
+- Phase 119: brainstorm — see `.planning/phases/119-brainstorm/`
+- Phase 120: propose-project-updates — see `.planning/phases/120-propose-project-updates/`
+- Phase 121: review — see `.planning/phases/121-review/`
+- Phase 122: fallback-catalog-loader — see `.planning/phases/122-fallback-catalog-loader/`
+- Phase 123: engineering-fallback-skills — see `.planning/phases/123-engineering-fallback-skills/`
+- Phase 124: ui-design-fallback-skill — see `.planning/phases/124-ui-design-fallback-skill/`
+- Phase 125: runtime-fallback-resolution — see `.planning/phases/125-runtime-fallback-resolution/`
+- Phase 126: fallback-attestation-audit-doctor — see `.planning/phases/126-fallback-attestation-audit-doctor/`
+- Phase 127: fallback-sync-docs-release — see `.planning/phases/127-fallback-sync-docs-release/`
