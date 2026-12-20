@@ -826,6 +826,73 @@ section('completeMilestone');
   ok('unknown name → reason:milestone-not-found', !r.ok && r.reason === 'milestone-not-found');
 }
 
+// ---------- completeMilestone: MILESTONE-CONTEXT.md ownership ----------
+
+function completedProject(suffix, contextBody) {
+  const root = freshProject(suffix);
+  lifecycle.tickPlan(root, '01-01', { force: true });
+  lifecycle.tickPlan(root, '01-02', { force: true });
+  lifecycle.writeSummary(root, '01-01', { subsystem: 'g' });
+  lifecycle.writeSummary(root, '01-02', { subsystem: 'g' });
+  fs.writeFileSync(path.join(root, '.planning', 'MILESTONE-CONTEXT.md'), contextBody);
+  return root;
+}
+
+section('completeMilestone: MILESTONE-CONTEXT.md owned by another milestone is left alone');
+{
+  const body = '# MILESTONE-CONTEXT\n\n> Active milestone: **v0.2 Next**\n> Slug: `v0-2-next`\n\nNext brainstorm.\n';
+  const root = completedProject('ctx-foreign', body);
+  const ctxPath = path.join(root, '.planning', 'MILESTONE-CONTEXT.md');
+  const designPath = paths.milestoneDesignFile('v0.1 Hi', root);
+  const r = lifecycle.completeMilestone(root, { noCommit: true, noAudit: true });
+  ok('complete ok', r.ok === true);
+  ok('MILESTONE-CONTEXT.md still exists, unchanged',
+    fs.existsSync(ctxPath) && fs.readFileSync(ctxPath, 'utf8') === body);
+  ok('v0.1 Hi DESIGN.md not created', !fs.existsSync(designPath));
+  ok('no write/delete action touches the context or DESIGN.md',
+    !r.actions.some((a) => (a.kind === 'write' || a.kind === 'delete') && (a.path === ctxPath || a.path === designPath)));
+  const skip = r.actions.find((a) => a.kind === 'skip' && a.label === 'promote-milestone-context');
+  ok('skip action names the owning milestone',
+    !!skip && skip.path === ctxPath && skip.reason === 'MILESTONE-CONTEXT.md belongs to v0-2-next',
+    JSON.stringify(skip));
+}
+
+section('completeMilestone: MILESTONE-CONTEXT.md owned by this milestone is promoted');
+{
+  const root = completedProject('ctx-own', '**Slug:** `v0-1-hi`\n\nQ: own brainstorm?\n');
+  const ctxPath = path.join(root, '.planning', 'MILESTONE-CONTEXT.md');
+  const designPath = paths.milestoneDesignFile('v0.1 Hi', root);
+  const r = lifecycle.completeMilestone(root, { noCommit: true, noAudit: true });
+  ok('complete ok', r.ok === true);
+  ok('promoted into v0.1 Hi DESIGN.md',
+    fs.existsSync(designPath) && fs.readFileSync(designPath, 'utf8').includes('Q: own brainstorm?'));
+  ok('MILESTONE-CONTEXT.md deleted', !fs.existsSync(ctxPath));
+}
+
+section('completeMilestone: partial --name promotes into the resolved milestone DESIGN.md');
+{
+  const root = completedProject('ctx-partial', '# Milestone Context: v0.1 Hi\n\nQ: partial name?\n');
+  const ctxPath = path.join(root, '.planning', 'MILESTONE-CONTEXT.md');
+  const designPath = paths.milestoneDesignFile('v0.1 Hi', root);
+  const r = lifecycle.completeMilestone(root, { name: 'Hi', noCommit: true, noAudit: true });
+  ok('complete ok', r.ok === true && r.milestone === 'v0.1 Hi');
+  ok('promoted into v0.1 Hi DESIGN.md',
+    fs.existsSync(designPath) && fs.readFileSync(designPath, 'utf8').includes('Q: partial name?'));
+  ok('MILESTONE-CONTEXT.md deleted', !fs.existsSync(ctxPath));
+}
+
+section('completeMilestone: MILESTONE-CONTEXT.md without owner marker keeps legacy promote + delete');
+{
+  const root = completedProject('ctx-legacy', '# Brainstorm\n\nQ: legacy?\n');
+  const ctxPath = path.join(root, '.planning', 'MILESTONE-CONTEXT.md');
+  const designPath = paths.milestoneDesignFile('v0.1 Hi', root);
+  const r = lifecycle.completeMilestone(root, { noCommit: true, noAudit: true });
+  ok('complete ok', r.ok === true);
+  ok('promoted into v0.1 Hi DESIGN.md',
+    fs.existsSync(designPath) && fs.readFileSync(designPath, 'utf8').includes('Q: legacy?'));
+  ok('MILESTONE-CONTEXT.md deleted', !fs.existsSync(ctxPath));
+}
+
 // ---------- commit integration ----------
 
 section('completeMilestone w/ git commit');
