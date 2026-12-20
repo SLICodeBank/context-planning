@@ -17,6 +17,7 @@ interactively (route each to a quick task, phase, seed, or discard).
 - [ ] [2026-12-19T17:22] quick:unify-quick-run-slug — cp run quick creates .planning/quick/<local-date>-<60-char slug> (lib/custom.js createRun) but cp quick-setup scaffolds <UTC-date>-<40-char slice, trailing dash kept> (lib/quick-helpers.js); engine never injects {{slug_with_date}}/{{task_description}}, so every quick task splits into two dirs (hit 2026-12-17 and 2026-12-19). Fix: one slug source + quick-setup scaffolds into the existing run dir.
 - [ ] [2026-12-19T17:22] quick:reconcile-invalid-base-commit — cp reconcile --infer-shas treats non-SHA base-commit values (HEAD, 0000...) as already set and skips them, and infers base from the first commit touching the phase dir (picked the v1.9.0 release commit for phase 105). Fix: treat invalid SHAs as missing; infer from the parent of the first implementation commit.
 - [ ] [2026-12-19T17:31] quick:complete-milestone-reset-focus — cp complete-milestone resets STATE Current Position but leaves the <!-- cp:current-focus --> block (written by milestone-finalize) at in-progress; cleared by hand after v1.8 (b3764fc) and v1.11. Fix: reset the block to (none)/idle when its slug matches the completed milestone.
+- [ ] [2026-12-19T17:31] quick:complete-milestone-ship-date — cp complete-milestone stamps the ship date as today's UTC date (toISOString), so late close-outs of long-released milestones (v1.9/v1.10 shipped 2026-06) and evening local runs record the wrong date. Fix: local date + optional --shipped <YYYY-MM-DD>.
 
 ## Triaged
 
