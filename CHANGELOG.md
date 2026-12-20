@@ -79,6 +79,16 @@ a non-loadable `invoke skill: cp:manual/<key>` directive.
 - **`workflow_provider: manual`.** It emitted non-loadable
   `invoke skill: cp:manual/<key>` directives; those phases now get their
   bundled fallback skill.
+- `cp project-update` `mark-validated` no longer writes a doubled "✓ ✓"
+  prefix.
+- `cp complete-milestone` only promotes/deletes
+  `.planning/MILESTONE-CONTEXT.md` when its header (`Slug:` line or
+  `# Milestone Context:` heading) names the milestone being completed; a
+  context owned by another open milestone is left in place. The promoted
+  DESIGN.md now lands under the ROADMAP milestone's canonical slug even when
+  a partial name is passed.
+- `cp audit` `invalid-base-commit` fix hint no longer suggests the nonexistent
+  `cp reconcile --rebase-sha`.
 
 ### Tests
 
