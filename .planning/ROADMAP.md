@@ -721,33 +721,16 @@ Plans:
 
 ### Phase 122: fallback-catalog-loader
 
-Plans:
-- [x] 122-01: lib/fallback-skills.js catalog loader, validator, and behavior switches — a6f870f
-
 ### Phase 123: engineering-fallback-skills
-
-Plans:
-- [x] 123-01: eight cp-adapted engineering fallback skills + THIRD_PARTY_NOTICES + catalog checks
 
 ### Phase 124: ui-design-fallback-skill
 
-Plans:
-- [x] 124-01: ui-design fallback skill (Impeccable + Vercel Web Interface Guidelines) + notices
-
 ### Phase 125: runtime-fallback-resolution
-
-Plans:
-- [x] 125-01: runtime availability rule, fallback triggers, harness-first wave format
 
 ### Phase 126: fallback-attestation-audit-doctor
 
-Plans:
-- [x] 126-01: run-state encoding + fallback attestation persistence, per-phase audit, cp doctor fallback hints
-
 ### Phase 127: fallback-sync-docs-release
 
-Plans:
-- [x] 127-01: sync-fallback-skills maintainer script, docs, CHANGELOG, version 1.11.0
 ## Progress
 
 **Execution Order:**

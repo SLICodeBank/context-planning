@@ -6,7 +6,7 @@ tier: phase
 status: pending
 created: 2026-06-02
 updated: 2026-06-02
-base-commit: HEAD
+base-commit: b268c557b9297781c2e076568c84a78ceb18abb4
 expected_files:
   - lib/provider.js
   - test/unit-provider-fuzzy.js
